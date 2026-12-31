@@ -9,6 +9,7 @@
   detect [project]                show the detected stack
   override <agent> [project]      copy a global agent into a project so that project can change it
   share <folder>                  let every project read this folder
+  unshare <folder>                close it again
   envkeys <file>                  list variable names in an env file, never their values
 """
 import argparse
@@ -499,7 +500,18 @@ def share(a):
     cfg = c.read_json(c.CONFIG, {})
     cfg["shared"] = sorted(set(cfg.get("shared", [])) | {p})
     c.write_json(c.CONFIG, cfg)
-    print("Every project may now read %s. To undo, remove it from %s" % (p, c.CONFIG))
+    print("Every project may now read %s. To undo: org.py unshare %s" % (p, p))
+    return 0
+
+
+def unshare(a):
+    p = os.path.realpath(os.path.expanduser(a.folder))
+    cfg = c.read_json(c.CONFIG, {})
+    if p not in cfg.get("shared", []):
+        return fail("%s is not shared" % p)
+    cfg["shared"] = [x for x in cfg["shared"] if x != p]
+    c.write_json(c.CONFIG, cfg)
+    print("Closed %s to other projects" % p)
     return 0
 
 
@@ -533,9 +545,10 @@ def main(argv=None):
     q.add_argument("agent")
     q.add_argument("project", nargs="?", default=".")
     q.set_defaults(fn=override)
-    q = s.add_parser("share")
-    q.add_argument("folder")
-    q.set_defaults(fn=share)
+    for name, fn in (("share", share), ("unshare", unshare)):
+        q = s.add_parser(name)
+        q.add_argument("folder")
+        q.set_defaults(fn=fn)
     q = s.add_parser("envkeys")
     q.add_argument("file")
     q.set_defaults(fn=envkeys)

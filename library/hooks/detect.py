@@ -54,13 +54,15 @@ FILES = {
     "vercel.json": ("Vercel", "devops-infrastructure-engineer"), "fly.toml": ("Fly.io", "devops-infrastructure-engineer"),
     "Chart.yaml": ("Helm", "devops-infrastructure-engineer"), "schema.prisma": ("Prisma", "backend-architect"),
 }
+# packages whose import name differs from the name in DEPS
+IMPORTS = {"sklearn": "scikit-learn", "oqs": "liboqs-python"}
 PROVIDERS = {"postgresql": "PostgreSQL", "mysql": "MySQL", "sqlite": "SQLite", "mongodb": "MongoDB"}
 
 
-def _text(path):
+def _text(path, limit=400000):
     try:
         with open(path, encoding="utf-8", errors="replace") as f:
-            return f.read(400000)
+            return f.read(limit)
     except OSError:
         return ""
 
@@ -73,7 +75,7 @@ def _python_deps(name, text):
 
 
 def detect(root, max_depth=3, max_entries=6000):
-    labels, agents, commands, manifests, seen = [], [], {}, [], 0
+    labels, agents, commands, manifests, seen, scripts = [], [], {}, [], 0, []
 
     def add(label, agent=None):
         if label not in labels:
@@ -144,12 +146,31 @@ def detect(root, max_depth=3, max_entries=6000):
                 add("Jupyter", "data-science-researcher")
             elif f.endswith((".yml", ".yaml")) and rel.endswith(".github/workflows".replace("/", os.sep)):
                 add("GitHub Actions", "devops-infrastructure-engineer")
+            elif f.endswith(".py") and depth <= 2 and len(scripts) < 40:
+                scripts.append(path)
             elif f.endswith(".html") and depth <= 2:
                 add("HTML", "frontend-architect")
             for dep in deps:
                 hit = DEPS.get(dep) or DEPS.get(dep.lower())
                 if hit:
                     add(*hit)
+    if scripts and "Python" not in labels:  # no manifest, so go by what the files import
+        add("Python")
+        test_dirs, pytest = [], False
+        for path in scripts:
+            names = set(re.findall(r"^\s*(?:from|import)\s+([A-Za-z_]\w*)", _text(path, 20000), re.M))
+            for n in sorted(names):
+                hit = DEPS.get(IMPORTS.get(n, n))
+                if hit:
+                    add(*hit)
+            if names & {"http", "socketserver", "wsgiref"}:
+                add("Python", "backend-architect")
+            if re.match(r"test_.*\.py$|.*_test\.py$", os.path.basename(path)):
+                test_dirs.append(os.path.relpath(os.path.dirname(path), root))
+                pytest = pytest or "pytest" in names
+        if test_dirs:
+            at = "" if "." in test_dirs else " discover -s " + test_dirs[0].replace(os.sep, "/")
+            commands.setdefault("test", []).append("python3 -m pytest" if pytest else "python3 -m unittest" + at)
     for k in commands:
         commands[k] = list(dict.fromkeys(commands[k]))[:3]
     return {"stack": labels, "specialists": agents, "commands": commands, "manifests": manifests[:12]}

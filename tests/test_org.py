@@ -143,6 +143,17 @@ class Project(Base):
         self.assertEqual(self.get("work/old/CLAUDE.md"), "keep me")
         self.assertIn("backend-architect", self.get("work/old/.claude/rules/project-routing.md"))
 
+    def test_python_without_a_manifest(self):
+        def found(name, files):
+            return json.loads(self.org("detect", self.repo(name, files), installed=True)[1])
+        web = found("web", {"app.py": "from http.server import HTTPServer\n", "test_app.py": "import unittest\n", "web/login.html": "<p>"})
+        self.assertEqual((web["stack"], web["commands"]["test"]), (["HTML", "Python"], ["python3 -m unittest"]))
+        self.assertIn("backend-architect", web["specialists"])
+        quant = found("quant", {"src/run.py": "import cvxpy as cp\nfrom sklearn import svm\n", "tests/test_run.py": "import pytest\n"})
+        self.assertEqual(quant["commands"]["test"], ["python3 -m pytest"])
+        self.assertTrue({"Python", "CVXPY", "scikit-learn"} <= set(quant["stack"]))
+        self.assertEqual(found("notes", {"a.md": "import torch"})["stack"], [])
+
     def test_session_summary(self):
         root = self.repo("shop", {"package.json": '{"dependencies":{"react":"19"}}', ".claude/agents/x-agent.md": "x"})
         out = self.hook("session_context.py", {"hook_event_name": "SessionStart"}, root)["hookSpecificOutput"]["additionalContext"]
@@ -197,6 +208,9 @@ class Guard(Base):
         self.assertEqual(self.bash("python3 ~/.claude/ai-org/org.py share ../beta").replace("deny", "ask"), "ask")
         self.org("share", self.b, installed=True)
         self.assertEqual(self.bash("cat ../beta/plan.md"), "pass")
+        self.assertEqual(self.org("unshare", self.b, installed=True)[0], 0)
+        self.assertEqual(self.bash("cat ../beta/plan.md"), "deny")
+        self.assertEqual(self.org("unshare", self.b, installed=True)[0], 2)
 
     def test_secrets(self):
         for tool, inp in (("Read", {"file_path": self.a + "/.env"}), ("Edit", {"file_path": self.a + "/.env.local", "new_string": "x"}),
