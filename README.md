@@ -9,6 +9,7 @@ You talk to Claude normally. The main conversation is the orchestrator: it picks
 Needs Claude Code and Python 3.9 or later.
 
 ```bash
+git clone https://github.com/Yojan-ui/Agents.git && cd Agents
 python3 org.py install --dry-run   # shows what would change
 python3 org.py install
 python3 org.py doctor
