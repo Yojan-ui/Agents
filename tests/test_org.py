@@ -194,8 +194,13 @@ class Guard(Base):
                     "cp -r ../beta /tmp/z", "git -C ../beta log", "cat < ../beta/plan.md", "python3 -c \"print(open('../beta/plan.md').read())\"",
                     "python3 - <<'EOF'\nprint(open('../beta/plan.md').read())\nEOF"):
             self.assertEqual(self.bash(cmd), "deny", cmd)
-        for cmd in ("ls ..", "cat src/x.py", "grep -rn foo src", "rg foo .", "find . -name '*.py'", "python3 -m pytest", "cp -r src ~/work"):
+        for cmd in ("ls ..", "cat src/x.py", "grep -rn foo src", "rg foo .", "find . -name '*.py'", "python3 -m pytest", "cp -r src ~/work",
+                    "cd src && ls *.py", "cd /tmp && rm -f shot-*.png", "cd /tmp && grep -r foo chrome-*", "cd src && cp -r * /tmp/out",
+                    "sed -n '/login.*/,/end/p' src/x.py", "awk '/a.*b/' src/x.py", "grep -rE '/api/.*' src"):
             self.assertEqual(self.bash(cmd), "pass", cmd)
+        for cmd in ("grep -r plan /*", "cd / && grep -r plan *", "cd ~/work && cat */plan.md", "cd ~/work && grep -r plan b*",
+                    "cat ../{beta,x}/plan.md", "cat ../b*/pl?n.md", "sed -n 1p ../bet[a]/plan.md"):
+            self.assertEqual(self.bash(cmd), "deny", cmd)
 
     def test_session_outside_a_project_keeps_the_first_one_it_opens(self):
         def read(path):
@@ -279,8 +284,8 @@ class Gate(Base):
         self.org("install")
         self.a = self.repo("alpha")
 
-    def did(self, tool, **inp):
-        self.hook("quality_gate.py", {"hook_event_name": "PostToolUse", "tool_name": tool, "tool_input": inp}, self.a)
+    def did(self, tool, by=None, **inp):
+        self.hook("quality_gate.py", {"hook_event_name": "PostToolUse", "tool_name": tool, "tool_input": inp, "agent_type": by}, self.a)
 
     def stop(self, **extra):
         return self.hook("quality_gate.py", dict({"hook_event_name": "Stop"}, **extra), self.a)
@@ -293,18 +298,46 @@ class Gate(Base):
         self.assertEqual(self.stop()["decision"], "block")
         self.assertEqual(self.stop(), {})
 
-    def test_checks_and_reviews_satisfy_it(self):
-        self.did("Write", file_path=self.a + "/auth/login.ts")
-        self.assertIn("cybersecurity-researcher", self.stop()["reason"])
-        self.did("Write", file_path=self.a + "/auth/login.ts")
-        self.did("Agent", subagent_type="cybersecurity-researcher")
-        self.assertNotIn("cybersecurity-researcher", self.stop()["reason"])
-        self.did("Write", file_path=self.a + "/auth/login.ts")
+    def test_checks_and_review_are_separate(self):
+        login = self.a + "/auth/login.ts"
+        self.did("Write", file_path=login)
+        first = self.stop()["reason"]
+        self.assertTrue("no test" in first and "cybersecurity-researcher" in first)
+        self.did("Write", file_path=login)
         self.did("Bash", command="npm test")
-        self.assertEqual(self.stop(), {})
-        self.did("Edit", file_path=self.a + "/auth/login.ts")
+        second = self.stop()["reason"]
+        self.assertTrue("no test" not in second and "cybersecurity-researcher" in second)
+        self.did("Write", file_path=login)
+        self.did("Agent", subagent_type="cybersecurity-researcher")
+        self.did("Edit", file_path=login)
+        self.did("Bash", command="npm test")
+        self.assertEqual(self.stop(), {}, "fixes after the review need no second one")
+        self.did("Edit", file_path=login)
         self.assertEqual(self.stop(stop_hook_active=True), {})
         self.assertNotIn("login", self.get(".claude/ai-org/state/s1.log"))
+
+    def test_sign_in_page_needs_a_review(self):
+        page = self.a + "/web/login.html"
+        self.did("Write", file_path=page, content="<form>", by="frontend-architect")
+        self.did("Bash", command="python3 -m unittest")
+        reason = self.stop()["reason"]
+        self.assertTrue("cybersecurity-researcher" in reason and "no test" not in reason)
+        self.did("Agent", subagent_type="cybersecurity-researcher")
+        self.assertEqual(self.stop(stop_hook_active=True), {})
+        self.assertEqual(self.stop(), {})
+        for old, new in (("<h1>Sign in</h1>", "<h1>Welcome back</h1>"), ("Sign in", "Welcome back")):
+            self.did("Edit", file_path=page, old_string=old, new_string=new)
+            self.assertEqual(self.stop(), {}, "a wording change needs no review")
+        self.did("Edit", file_path=page, old_string="<input type='password'>", new_string="<input type='text'>")
+        self.assertEqual(self.stop()["decision"], "block")
+        self.did("Write", file_path=self.a + "/web/about.html", content="<p>")
+        self.assertEqual(self.stop(), {})
+
+    def test_the_author_is_not_the_reviewer(self):
+        self.did("Edit", file_path=self.a + "/auth.py", by="application-security-architect")
+        self.did("Agent", subagent_type="application-security-architect")
+        self.did("Bash", command="pytest")
+        self.assertIn("cybersecurity-researcher", self.stop()["reason"])
 
 
 if __name__ == "__main__":

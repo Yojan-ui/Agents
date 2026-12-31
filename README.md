@@ -50,11 +50,11 @@ You can still name an agent (`@agent-startup-cto`) or run a Skill (`/security-au
 | Session summary | Tells Claude the repository, stack, commands and context files at the start |
 | Guard | Blocks reading or writing `.env` and key files, live credentials in code, and other projects' folders. Asks before deleting, pushing, publishing, deploying, or changing infrastructure, databases or global files |
 | Scope guard | Keeps review agents read-only and strategy agents to documents |
-| Quality gate | If 3 or more code files or a security-sensitive file changed and nothing was tested, asks Claude once to test or say why not |
+| Quality gate | If 3 or more code files or a security-sensitive file changed and nothing was tested, asks Claude once to test or say why not. If sign-in, payment or similar files or pages changed, also asks for a review by a security specialist who did not write the change |
 
 ## Limits
 
-- Routing is Claude's judgement guided by rules and descriptions. It can miss, and automatic delegation has not yet been tested in a live signed-in session. The hooks are enforced by code.
+- Routing is Claude's judgement guided by rules and descriptions. It can miss, and it has been tried live on one small sample application only. The hooks are enforced by code.
 - The guard reads commands as text. It prevents mistakes, but it is not a sandbox: a program Claude writes and runs could still open another folder. For hard isolation use Claude Code's sandbox or a separate user account.
 - Cloud sessions do not read `~/.claude` from your computer.
 - Expertise comes from the model plus these methods. Have important legal, financial, medical or cryptographic work checked by a qualified person.

@@ -38,6 +38,6 @@ Match the request to the agent descriptions. These are starting points, so add o
 Use only the current repository's information. Never carry names, code, data or plans from one project to another, into global files under `~/.claude`, or into web searches.
 
 ## Finish properly
-- Significant change: run the affected tests, type check and lint, then the main path. Sensitive change: a security specialist who did not write it reviews it.
+- Significant change: run the affected tests, type check and lint, then the main path. Sensitive change, including a sign-in, sign-up or payment page: cybersecurity-researcher reviews it before you finish, unless only wording or styling changed.
 - Deploying, publishing, pushing, deleting, spending and testing live systems need the user's approval.
 - Say what changed, what was run and what was not. Never call something verified unless it was run.

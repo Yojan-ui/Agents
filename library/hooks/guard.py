@@ -9,6 +9,7 @@ import os
 import re
 import sys
 import time
+from glob import iglob
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as c
@@ -48,9 +49,18 @@ def secret_file(path):
     return bool(SECRET_FILE.match(name)) and not SAFE_ENV.search(name) and not (name.lower().endswith(".env") and "example" in name.lower())
 
 
-def resolve(word, cwd):
+def expand(word, cwd):
     word = os.path.expandvars(os.path.expanduser(word.replace("$HOME", c.HOME).replace("${HOME}", c.HOME)))
-    return os.path.realpath(os.path.join(cwd, word))
+    return os.path.join(cwd, word)
+
+
+def resolve(word, cwd):
+    return os.path.realpath(expand(word, cwd))
+
+
+def matches_nothing(word, cwd):
+    """True for text that only looks like a wildcard path, such as the sed address '/login.*/p'."""
+    return "{" not in word and len(re.findall(r"[*?\[]", word)) < 5 and next(iglob(expand(word, cwd)), None) is None
 
 
 def global_file(path):
@@ -160,9 +170,12 @@ def check_bash(cmd, cwd, iso):
                 if not part or "://" in part or len(part) > 500 or "\n" in part:
                     continue
                 pathlike = part.startswith(("/", "~", "$HOME", "${HOME}", "..")) or "/.." in part or here != cwd
-                if pathlike or (reads_all and part == "."):
-                    glob = re.search(r"[*?\[{]", part)
-                    base = part[:glob.start()].rsplit("/", 1)[0] or "/" if glob else part
+                glob = re.search(r"[*?\[{]", part)
+                if (pathlike or (reads_all and part == ".")) and not (glob and matches_nothing(part, here)):
+                    base = part
+                    if glob:  # the folder before the wildcard; a bare "*.png" stays in the current one
+                        folder, slash, _ = part[:glob.start()].rpartition("/")
+                        base = folder or slash or "."
                     destination = prog in ("cp", "rsync") and w == words[-1]
                     why = iso.problem(resolve(base, here), recursive=(reads_all or bool(glob)) and not destination,
                                       names_only=prog in ("find", "fd", "tree", "ls") and "-exec" not in line)

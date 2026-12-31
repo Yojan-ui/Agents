@@ -15,4 +15,16 @@ Last check: 31 December 2026. A separate Sonnet agent was given only the routing
 | G | Improve our startup's go-to-market strategy | CMO, venture strategy | startup-cmo, venture-strategist |
 | H | Rename a variable | None | None |
 
+## Live trial
+
+31 December 2026, version 2.0.2, Claude Code 2.1.356 on macOS. Each request was typed once in a fresh session in a small sample application, without naming an agent.
+
+| Request | Started | Result |
+|---|---|---|
+| Set up this project | `project-setup` Skill | Context files written, nothing replaced |
+| Improve the login page | `orchestrate` Skill, ui-ux-design-specialist, then frontend-architect | Page rebuilt, tests pass, but no security review. Fixed in 2.1.0 by the quality gate |
+| Rename the heading on the login page | None | One line changed |
+
+## Earlier versions
+
 The first version of the rule missed A (no agent), and named a different AI specialist for E. The second missed financial modelling in D. The rule was corrected each time, and this table is the third run.
