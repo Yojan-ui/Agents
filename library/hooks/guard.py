@@ -114,6 +114,18 @@ SECRET_HINT = (" Secret files are not read or changed by agents. To see key name
                "python3 ~/.claude/ai-org/org.py envkeys <file>. Ask the user to set the value.")
 
 
+def sharing(words, here, iso):
+    """The folder in `org.py share <folder>` or `unshare <folder>`, which names another project on purpose.
+
+    Only for the installed org.py or one in a shared folder, so a project's own script can't pose as it.
+    """
+    if len(words) != 4 or not re.match(r"python3?$", os.path.basename(words[0])) or words[2] not in ("share", "unshare"):
+        return None
+    script = resolve(words[1], here)
+    trusted = [os.path.realpath(os.path.join(c.CLAUDE, "ai-org"))] + iso.shared
+    return resolve(words[3], here) if os.path.basename(script) == "org.py" and os.path.dirname(script) in trusted else None
+
+
 def check_bash(cmd, cwd, iso):
     ask, here = None, cwd
     for words, redirs, piped in segments(cmd):
@@ -121,6 +133,11 @@ def check_bash(cmd, cwd, iso):
             continue
         prog = os.path.basename(words[0]) if words else ""
         line = " ".join([prog] + words[1:])
+        folder = None if redirs else sharing(words, here, iso)
+        if folder:
+            if words[2] == "share":
+                ask = ask or "opens %s to every project on this computer" % folder
+            continue
         for op, target in redirs:
             if ">" in op and secret_file(target):
                 return "deny", "That would write %s." % os.path.basename(target) + SECRET_HINT

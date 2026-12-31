@@ -205,7 +205,12 @@ class Guard(Base):
         self.assertEqual([read(self.b + "/plan.md"), read(self.a + "/src/x.py"), read(self.b + "/plan.md")], ["pass", "deny", "pass"])
 
     def test_sharing_opens_a_folder(self):
-        self.assertEqual(self.bash("python3 ~/.claude/ai-org/org.py share ../beta").replace("deny", "ask"), "ask")
+        tool = "python3 ~/.claude/ai-org/org.py "
+        self.assertEqual([self.bash(tool + "share ../beta"), self.bash(tool + "unshare ../beta")], ["ask", "pass"])
+        self.put("work/alpha/org.py", "")
+        for cmd in ("python3 org.py share ../beta", "python3 org.py unshare ../beta", tool + "share ../beta && cat ../beta/plan.md",
+                    tool + "unshare ../beta; cat ../beta/plan.md", tool + "share ../beta < ../beta/plan.md", tool + "envkeys ../beta/.env"):
+            self.assertEqual(self.bash(cmd), "deny", cmd)
         self.org("share", self.b, installed=True)
         self.assertEqual(self.bash("cat ../beta/plan.md"), "pass")
         self.assertEqual(self.org("unshare", self.b, installed=True)[0], 0)
