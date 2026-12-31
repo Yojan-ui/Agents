@@ -44,7 +44,7 @@ Use the lightest option that works:
 
 ## Keep projects apart
 
-- Never put a project's name, code, data or plans in this repository.
+- Never put a project's name, code, data or plans in this repository, which is public. Project facts and overrides stay in that project's own repository.
 - `~/.claude/ai-org/projects.json` holds project folder paths and dates, and nothing else. Session logs in `state/` hold times and hashed paths, and are deleted after seven days.
 - To let every project read a folder, such as a shared design system: `python3 ~/.claude/ai-org/org.py share <folder>`.
 - A session started in a folder that contains several projects treats the first one it opens as its own. Starting inside the project is safer.
