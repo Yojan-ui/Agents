@@ -1,0 +1,61 @@
+# AI engineering organisation for Claude Code
+
+38 specialist agents, 17 Skills, automatic routing and safety hooks. Installed once in `~/.claude`, used by every application. Each application keeps its own facts in its own repository.
+
+You talk to Claude normally. The main conversation is the orchestrator: it picks the specialists, runs them in parallel or in order, combines their work and checks it.
+
+## Install
+
+Needs Claude Code and Python 3.9 or later.
+
+```bash
+python3 org.py install --dry-run   # shows what would change
+python3 org.py install
+python3 org.py doctor
+```
+
+Then start a new Claude Code session. Your existing agents, Skills, `CLAUDE.md` and settings are kept. If you already have an agent or Skill with the same name, yours stays and ours is skipped and reported. Changed files are backed up in `~/.claude/ai-org/backups/`.
+
+If you installed the earlier `expert-team` plugin, remove it so its agents do not overlap: `claude plugin uninstall expert-team@expert-team`.
+
+## Set up an application
+
+Open Claude Code in the application and say "set up this project", or run:
+
+```bash
+python3 ~/.claude/ai-org/org.py init .
+```
+
+This creates `CLAUDE.md` with routing for that application, six context files and the `.claude/` folders. It never replaces a file. If you already have `CLAUDE.md` or `AGENTS.md`, the routing goes into `.claude/rules/project-routing.md`. The `project-setup` Skill then fills the context files from the real code.
+
+## Use
+
+| You say | What starts |
+|---|---|
+| Improve the login page | frontend-architect, ui-ux-design-specialist |
+| Make the authentication system more secure | backend-architect, application-security-architect, then an independent review |
+| Implement ML-KEM in the application | pqc-research-specialist, application-security-architect, backend-architect |
+| Develop a quantum portfolio optimisation engine | quantum-quantitative-finance-researcher, quantitative-research-scientist, financial-modelling-researcher |
+| Develop a novel AI-based hackathon prototype | chief-innovation-officer, unconventional-rnd-architect, ml-research-scientist, rapid-prototype-engineer |
+| Review the entire application | startup-cto plus security, back-end, front-end and quality reviewers |
+| Improve our go-to-market strategy | startup-cmo, venture-strategist |
+
+You can still name an agent (`@agent-startup-cto`) or run a Skill (`/security-audit`).
+
+## What the hooks do
+
+| Hook | Effect |
+|---|---|
+| Session summary | Tells Claude the repository, stack, commands and context files at the start |
+| Guard | Blocks reading or writing `.env` and key files, live credentials in code, and other projects' folders. Asks before deleting, pushing, publishing, deploying, or changing infrastructure, databases or global files |
+| Scope guard | Keeps review agents read-only and strategy agents to documents |
+| Quality gate | If 3 or more code files or a security-sensitive file changed and nothing was tested, asks Claude once to test or say why not |
+
+## Limits
+
+- Routing is Claude's judgement guided by rules and descriptions. It can miss, and automatic delegation has not yet been tested in a live signed-in session. The hooks are enforced by code.
+- The guard reads commands as text. It prevents mistakes, but it is not a sandbox: a program Claude writes and runs could still open another folder. For hard isolation use Claude Code's sandbox or a separate user account.
+- Cloud sessions do not read `~/.claude` from your computer.
+- Expertise comes from the model plus these methods. Have important legal, financial, medical or cryptographic work checked by a qualified person.
+
+See [MAINTAINING.md](MAINTAINING.md) for updates and overrides.
