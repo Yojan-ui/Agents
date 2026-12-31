@@ -42,7 +42,10 @@ def blocked(cmd):
                 return "writes a file"
             continue
         if prog == "git":
-            sub = next((w for w in words[1:] if not w.startswith("-")), "")
+            i = 1
+            while i < len(words) and words[i] in ("-C", "--no-pager", "--no-optional-locks"):
+                i += 2 if words[i] == "-C" else 1
+            sub = words[i] if i < len(words) else ""
             if sub in GIT and "--output" not in line:
                 continue
             return "is a git command that can change the repository (%s)" % sub

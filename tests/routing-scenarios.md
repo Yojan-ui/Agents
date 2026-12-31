@@ -17,13 +17,14 @@ Last check: 31 December 2026. A separate Sonnet agent was given only the routing
 
 ## Live trial
 
-31 December 2026, version 2.0.2, Claude Code 2.1.356 on macOS. Each request was typed once in a fresh session in a small sample application, without naming an agent.
+31 December 2026, Claude Code 2.1.356 on macOS. The first three used version 2.0.2, the last one 2.1.0. Each request was typed once in a fresh session in a small sample application, without naming an agent.
 
 | Request | Started | Result |
 |---|---|---|
 | Set up this project | `project-setup` Skill | Context files written, nothing replaced |
 | Improve the login page | `orchestrate` Skill, ui-ux-design-specialist, then frontend-architect | Page rebuilt, tests pass, but no security review. Fixed in 2.1.0 by the quality gate |
 | Rename the heading on the login page | None | One line changed |
+| Improve the login page (again, new copy) | `orchestrate` Skill, frontend-architect, then cybersecurity-researcher and ui-ux-design-specialist in parallel | Page rebuilt, tests pass, reviewed before finishing. The routing rule caused the review, not the gate |
 
 ## Earlier versions
 

@@ -13,7 +13,7 @@ from glob import iglob
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as c
-from shellparse import segments
+from shellparse import script_arg, segments
 
 SECRET_FILE = re.compile(r"^(\.env(\..+)?|.+\.env|id_(rsa|ed25519|ecdsa)|.+\.pem|.+\.p12|.+\.pfx|\.netrc|\.npmrc|\.pypirc|credentials(\.json)?|service[-_]account.*\.json)$", re.I)
 SAFE_ENV = re.compile(r"(example|sample|template|dist|defaults?|schema)$", re.I)
@@ -59,8 +59,10 @@ def resolve(word, cwd):
 
 
 def matches_nothing(word, cwd):
-    """True for text that only looks like a wildcard path, such as the sed address '/login.*/p'."""
-    return "{" not in word and len(re.findall(r"[*?\[]", word)) < 5 and next(iglob(expand(word, cwd)), None) is None
+    """True for text that only looks like a wildcard path, such as the pattern '/api/.*'."""
+    if re.search(r"\{[^{}\s]*(,|\.\.)[^{}\s]*\}", word) or sum(bool(re.search(r"[*?\[]", s)) for s in word.split("/")) > 3:
+        return False  # brace lists are not expanded here, and many wildcard folders are slow to check
+    return next(iglob(expand(word, cwd)), None) is None
 
 
 def global_file(path):
@@ -156,7 +158,8 @@ def check_bash(cmd, cwd, iso):
         reads_all = prog in RECURSIVE or (prog in ("grep", "egrep", "cp", "ls") and re.search(r" -\w*[rR]", line)) or prog == "git" and " grep" in line
         args = words[1:] + [t for _, t in redirs]
         envkeys = "org.py" in line and "envkeys" in line
-        for w in args:
+        text_at = script_arg(words)
+        for i, w in enumerate(args, 1):
             if re.search(r"\s|[()]", w):  # code or text passed as one argument
                 for m in re.findall(r"(?<![\w.])((?:~|\.\.|/)[\w@.+/-]{2,})", w):
                     why = iso.problem(resolve(m, here))
@@ -166,6 +169,8 @@ def check_bash(cmd, cwd, iso):
                     hit = next((m for m in re.findall(r"['\"]([^'\"\s]+)['\"]", w) if secret_file(m)), None)
                     if hit:
                         return "deny", "That would expose or change %s." % os.path.basename(hit) + SECRET_HINT
+            if i == text_at:
+                continue
             for part in {w, w.split("=", 1)[-1]}:
                 if not part or "://" in part or len(part) > 500 or "\n" in part:
                     continue

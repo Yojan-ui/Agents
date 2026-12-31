@@ -73,6 +73,26 @@ def segments(cmd, depth=0):
                     yield from segments(inner[0] or inner[1], depth + 1)
 
 
+def script_arg(words):
+    """Index of the word that is a pattern or program text for sed, awk or grep, so it is not a path. None if unsure."""
+    prog = words[0].rsplit("/", 1)[-1] if words else ""
+    if prog not in ("sed", "gsed", "awk", "gawk", "grep", "egrep", "fgrep", "rg"):
+        return None
+    i = 1
+    while i < len(words):
+        w = words[i]
+        if w in ("-e", "--regexp", "--expression") or prog in ("sed", "gsed") and re.match(r"-[nErsu]*e$", w):
+            return i + 1 if i + 1 < len(words) else None
+        if w.startswith(("--regexp", "--expression", "--file")) or re.match(r"-[a-zA-Z]*f$", w):
+            return None  # the text is elsewhere, so every other word may be a path
+        if prog in ("awk", "gawk") and w in ("-F", "-v"):
+            i += 1
+        elif w and not w.startswith("-"):
+            return i
+        i += 1
+    return None
+
+
 def unwrap(w):
     w = list(w)
     while w:
@@ -80,6 +100,8 @@ def unwrap(w):
             w.pop(0)
         elif w[0] in WRAPPERS:
             first = w.pop(0)
+            if first == "command" and w and w[0] in ("-v", "-V"):  # only looks a program up
+                return ["type"] + w[1:]
             if first in ("sudo", "env", "xargs", "nice", "time"):
                 while w and w[0].startswith("-"):
                     flag = w.pop(0)

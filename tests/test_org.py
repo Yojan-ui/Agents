@@ -196,10 +196,13 @@ class Guard(Base):
             self.assertEqual(self.bash(cmd), "deny", cmd)
         for cmd in ("ls ..", "cat src/x.py", "grep -rn foo src", "rg foo .", "find . -name '*.py'", "python3 -m pytest", "cp -r src ~/work",
                     "cd src && ls *.py", "cd /tmp && rm -f shot-*.png", "cd /tmp && grep -r foo chrome-*", "cd src && cp -r * /tmp/out",
-                    "sed -n '/login.*/,/end/p' src/x.py", "awk '/a.*b/' src/x.py", "grep -rE '/api/.*' src"):
+                    "sed -n '/login.*/,/end/p' src/x.py", "command -v node",
+                    "cd /tmp && sed -i '' -e 's/a{2}.*\"x\"/b/' t.js", "cd /tmp && sed 's/x=\".*\"/y/;s/.*{//' t.js", "rg '/{[a-z]*}/' src", "awk '/a.*b/' src/x.py", "grep -rE '/api/.*' src"):
             self.assertEqual(self.bash(cmd), "pass", cmd)
         for cmd in ("grep -r plan /*", "cd / && grep -r plan *", "cd ~/work && cat */plan.md", "cd ~/work && grep -r plan b*",
-                    "cat ../{beta,x}/plan.md", "cat ../b*/pl?n.md", "sed -n 1p ../bet[a]/plan.md"):
+                    "cat ../{beta,x}/plan.md", "cat ../b*/pl?n.md", "sed -n 1p ../bet[a]/plan.md",
+                    "sed p ../beta/plan.md", "sed -f ../beta/plan.md src/x.py", "sed --expression=p ../beta/plan.md", "rg --files ../beta",
+                    "grep -f ../beta/plan.md src/x.py", "awk -F , 1 ../beta/plan.md", "grep -e x ../beta/plan.md", "rg --regexp=x ../beta"):
             self.assertEqual(self.bash(cmd), "deny", cmd)
 
     def test_session_outside_a_project_keeps_the_first_one_it_opens(self):
@@ -265,10 +268,10 @@ class Scope(Base):
         self.a = self.repo("alpha")
 
     def test_inspection_only(self):
-        for cmd in ("git diff HEAD~1", "rg foo src | head -20", "cat a.py 2>/dev/null", "npm audit", "python3 -m pytest -q", "npm run lint", "sed -n 1,20p a.py",
+        for cmd in ("git -C . status --short", "git --no-pager -C . log -3", "command -v node || python3 --version", "git diff HEAD~1", "rg foo src | head -20", "cat a.py 2>/dev/null", "npm audit", "python3 -m pytest -q", "npm run lint", "sed -n 1,20p a.py",
                     "python3 ~/.claude/skills/security-audit/scripts/sec_sweep.py .", "for f in a b; do wc -l $f; done", "npx tsc --noEmit"):
             self.assertEqual(self.verdict("Bash", {"command": cmd}, self.a, "scope_guard.py", "auditor"), "pass", cmd)
-        for cmd in ("echo x > a.py", "sed -i s/a/b/ a.py", "rm a.py", "git commit -am x", "git checkout .", "python3 -c 'open(\"a\",\"w\")'", "npm install x", "npm audit fix",
+        for cmd in ("echo x > a.py", "sed -i s/a/b/ a.py", "rm a.py", "git commit -am x", "git checkout .", "git -C . commit -am x", "git -c core.pager=x log", "python3 -c 'open(\"a\",\"w\")'", "npm install x", "npm audit fix",
                     "npm run lint:fix", "find . -delete", "cat a | tee b", "bash -c 'rm a'", "echo $(rm a)", "ls | xargs rm", "curl -X POST https://x"):
             self.assertEqual(self.verdict("Bash", {"command": cmd}, self.a, "scope_guard.py", "auditor"), "deny", cmd)
 
@@ -338,6 +341,44 @@ class Gate(Base):
         self.did("Agent", subagent_type="application-security-architect")
         self.did("Bash", command="pytest")
         self.assertIn("cybersecurity-researcher", self.stop()["reason"])
+
+    def test_sees_changes_made_through_the_shell(self):
+        def git(*args):
+            subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=root, env=self.env, check=True, capture_output=True)
+
+        def sh(cmd, by=None):
+            subprocess.run(cmd, shell=True, cwd=root, env=self.env, check=True)
+            self.did("Bash", command=cmd, by=by)
+        root = self.a = self.repo("shop", {"login.html": "<h1>Sign in</h1>\n<form>\n", "auth.py": "x = 1\n", "old/auth.py": "", "a b.py": ""})
+        os.rmdir(root + "/.git")
+        git("init", "-q")
+        git("add", "-A")
+        git("commit", "-qm", "base")
+        self.put("work/shop/old/auth.py", "left from before\n")
+        os.utime(root + "/old/auth.py", (1, 1))
+        self.hook("session_context.py", {"hook_event_name": "SessionStart"}, root)
+        sh("cat login.html > /dev/null")
+        sh("echo hi > notes.txt")
+        self.assertEqual(self.stop(), {}, "nothing that matters changed")
+        sh("sed 's/Sign in/Welcome back/' login.html > t && mv t login.html")
+        self.assertEqual(self.stop(), {}, "only wording changed")
+        sh("echo '<script>' >> login.html", by="frontend-architect")
+        reason = self.stop()["reason"]
+        self.assertTrue("1 security-sensitive" in reason and "no test" not in reason, reason)
+        self.assertEqual(self.stop(stop_hook_active=True), {})
+        sh("echo hi >> notes.txt")
+        self.assertEqual(self.stop(), {}, "an old change is not reported twice")
+        sh("echo 'y = 2' >> auth.py && python3 -c 'pass' && git -c user.name=t -c user.email=t@t commit -qam wip")
+        self.did("Agent", subagent_type="cybersecurity-researcher")
+        self.did("Bash", command="touch notes.txt", by="cybersecurity-researcher")
+        reason = self.stop()["reason"]
+        self.assertTrue("1 code file" in reason and "cybersecurity-researcher" not in reason, reason)
+        self.put("work/shop/auth.py", "z = 3\n")
+        self.did("Edit", file_path=root + "/auth.py")
+        self.did("Agent", subagent_type="cybersecurity-researcher")
+        sh("echo '# n' > 'a b.py'")
+        self.did("Bash", command="pytest")
+        self.assertEqual(self.stop(), {}, "an edit seen before the review stays reviewed")
 
 
 if __name__ == "__main__":

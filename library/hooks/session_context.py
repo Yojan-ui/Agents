@@ -8,6 +8,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as c
 from detect import detect
+from quality_gate import start as start_gate
 
 DOCS = ("PROJECT_CONTEXT.md", "ARCHITECTURE.md", "TECH_STACK.md", "TECHNICAL_DECISIONS.md", "DEVELOPMENT_STATUS.md", "KNOWN_ISSUES.md")
 
@@ -39,6 +40,7 @@ def main():
     for r in c.own_roots(start):
         reg[r] = time.strftime("%Y-%m-%d")
     c.write_json(c.REGISTRY, reg)
+    start_gate(data.get("session_id"), root)
 
     info = detect(root)
     branch = git(root, "rev-parse", "--abbrev-ref", "HEAD")
