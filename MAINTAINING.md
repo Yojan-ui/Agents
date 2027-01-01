@@ -27,7 +27,7 @@ Files are in `library/agents/<division>/<name>.md`.
    - `@@advisor@@` writes documents only
    - `@@auditor@@` reads only
 4. Advisors and auditors also need the `scope_guard.py` hook in their front matter. Copy it from a similar agent.
-5. List its tools, and name each connector it needs, such as `mcp__higgsfield__*`. An agent without a list receives every connector on the computer. A connector from claude.ai is named `mcp__claude_ai_<Name>__*`. Do not give an agent the `Agent` tool or `memory: user`. The first multiplies cost, and the second would mix projects.
+5. List its tools, and name each connector it needs, such as `mcp__higgsfield__*`. An agent without a list receives every connector on the computer. A connector from claude.ai is named `mcp__claude_ai_<Name>__*` in the terminal. The desktop app names it by an id instead, so an agent must also work without it. Do not give an agent the `Agent` tool or `memory: user`. The first multiplies cost, and the second would mix projects.
 6. Add a row to `library/rules/ai-org.md` only if the description alone does not route well. Then recheck `tests/routing-scenarios.md`.
 
 Before adding an agent, check that no existing one covers the work. To retire one, delete its file, fix the references `validate` reports, and install.

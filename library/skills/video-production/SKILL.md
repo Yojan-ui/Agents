@@ -20,7 +20,7 @@ One item, such as "caption this clip" or "make a thumbnail", needs one specialis
 1. **Brief.** One viewer, one message, one action, platform, length, language, footage and brand files at hand, credit limit. Ask one question at most, and state the rest as assumptions.
 2. **Script before pictures.** Changing a line is free. Changing a shot costs credits.
 3. **Price before making.** `vfx-artist` first returns the shot list with model, seconds and credits for each shot. Show the user the total and the balance, and wait for their yes. Agents cannot ask the user themselves, so this step is yours.
-4. **Draft, then final.** Approve look and motion on one cheap draft per shot. Render the final only for shots that survive the rough cut. Graphics can run beside this step, because they own other files.
+4. **Draft, then final.** Approve look and motion on one cheap draft per shot. Render the final only for shots that survive the rough cut. Graphics can run beside this step, because they own other files. In the desktop app, connectors can be out of an agent's reach. The agent then returns the exact calls, and you run them.
 5. **Edit** in one pass from approved shots, script and graphics.
 6. **Check the file:** `python3 ~/.claude/skills/video-production/scripts/video_check.py final.mp4 --for reels --sheet sheet.jpg`, then look at the sheet. Watch it once without sound and once without picture.
 7. **Hand over:** the video, cover, caption text, sources and licences, credits spent, and the AI label the platform needs. Posting is the user's step unless they ask for it.

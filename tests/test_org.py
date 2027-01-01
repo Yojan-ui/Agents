@@ -336,6 +336,10 @@ class Guard(Base):
         made(video, {"prompt": "sea"})
         self.assertEqual(self.verdict(video, {"prompt": "sky"}, project), "pass")
         self.assertEqual(self.verdict("mcp__runway__generate_video", {"prompt": "sky"}, project), "ask", "each service is approved on its own")
+        by_id = "mcp__7d3a3022-0a19-4904-a295-c086e7251a0c__generate_video"  # how the desktop app names a claude.ai connector
+        asked = self.hook("guard.py", {"tool_name": by_id, "tool_input": {}, "hook_event_name": "PreToolUse"}, project)["hookSpecificOutput"]
+        self.assertEqual(asked["permissionDecision"], "ask")
+        self.assertIn("a connected service (generate_video)", asked["permissionDecisionReason"])
         for _ in range(9):
             made(video, {"prompt": "sky"})
         self.assertEqual(self.verdict(video, {"prompt": "sky"}, project), "ask")

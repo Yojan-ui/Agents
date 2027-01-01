@@ -12,7 +12,7 @@ The user signs in once. Never ask for a password or key in chat.
 | ElevenLabs | Voice, music, sound effects, also images and video | Connector in the Claude app |
 | Canva, Figma | Editable covers, thumbnails, brand kits | Connector in the Claude app |
 
-One Higgsfield connector is read-only: it lists models, credits and past results but cannot generate. If a service is missing, name the one that fits and give its steps. Do not install or sign up on your own.
+The Higgsfield connector with seven tools (`models_list`, `balance`, `show_generations` and so on) is read-only and cannot generate. The full one comes from the steps above. If a service is missing, name the one that fits and give its steps. Do not install or sign up on your own.
 
 Higgsfield in a terminal: `higgsfield model list`, `higgsfield account`, `higgsfield generate create <model> --prompt "..." --wait`, `higgsfield generate list --json`. Run `higgsfield <command> --help` for flags instead of guessing.
 

@@ -290,8 +290,9 @@ def check_spending(data):
     service = c.paid_service(data.get("tool_name", ""), data.get("tool_input") or {})
     done = c.read_json(c.state_file(data.get("session_id"), ".paid"), {}).get(service, 0) if service else 1
     if service and done % c.PAID_EVERY == 0:
+        name = "a connected service (%s)" % data["tool_name"].split("__")[-1] if re.fullmatch(r"[0-9a-f-]{32,36}", service) else service
         return "ask", ("This spends credits at %s (%d generations so far in this session). Approve only if you agreed to the cost. "
-                       "The next question comes after %d more." % (service, done, c.PAID_EVERY))
+                       "The next question comes after %d more." % (name, done, c.PAID_EVERY))
     return None
 
 
