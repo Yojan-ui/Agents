@@ -2,7 +2,8 @@
 """Compare plain Claude, an older and the present version of an agent on tasks with known answers.
 
   run.py make <folder>                                    write the task files (answers stay here)
-  run.py go <folder> --arm new [--task security] [--limit 15]      run it with the agents installed now
+  run.py go <folder> --arm new [--task security] [--limit 15]      run it with the agents of this checkout, without installing them
+  run.py go <folder> --arm old                            run it with the agents installed now
   run.py go <folder> --arm plain                          the same tasks without this library
   run.py score <folder>                                   what can be measured, and the cost of each run
   run.py judge <folder> --limit 15                        a fresh session compares the pages, and the scripts, without knowing which is which
@@ -107,6 +108,18 @@ def make(folder):
     print("tasks written to " + folder)
 
 
+def unpack(at):
+    """Put the agents, Skills and rule of this checkout into the run's own .claude folder, so that ~/.claude stays as it is."""
+    sys.path.insert(0, os.path.join(HERE, ".."))
+    import org
+    home = os.path.join(os.path.abspath(at), ".claude")
+    for name, text in org.desired().items():
+        to = os.path.join(home, name)
+        os.makedirs(os.path.dirname(to), exist_ok=True)
+        with open(to, "w", encoding="utf-8") as f:
+            f.write(text.replace("$HOME/.claude", home).replace("~/.claude", home) if name.endswith(".md") else text)
+
+
 def spent(folder):
     return sum(json.load(open(os.path.join(folder, "runs", f))).get("cost", 0) for f in os.listdir(os.path.join(folder, "runs")) if f.endswith(".json"))
 
@@ -127,8 +140,10 @@ def go(folder, arm, only, limit, model):
         shutil.copytree(os.path.join(folder, "tasks", name), at, ignore=shutil.ignore_patterns("PROMPT.md"))
         with open(os.path.join(folder, "tasks", name, "PROMPT.md")) as f:
             prompt = f.read().strip()
+        if arm == "new":
+            unpack(at)
         agent = {"script": "video-scriptwriter"}.get(name) if arm == "old" else None
-        who = ["--setting-sources", "project"] + (["--model", model] if model else []) if arm == "plain" else ["--agent", agent or AGENT[name]]
+        who = (["--setting-sources", "project"] if arm != "old" else []) + (["--agent", agent or AGENT[name]] if arm != "plain" else ["--model", model] if model else [])
         start = time.time()
         r = subprocess.run(["claude", "-p", prompt, "--output-format", "json", "--max-budget-usd", str(CAP[name]), "--permission-mode", "acceptEdits",
                             "--allowedTools", "Bash,Read,Edit,Write,Glob,Grep,WebSearch,WebFetch", "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}', *who],

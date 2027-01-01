@@ -435,6 +435,13 @@ class Evals(Base):
             self.assertNotIn("units", f.readline())
         with open(os.path.join(self.d, "tasks", "backtest", "results.md")) as f:
             self.assertIn("Sharpe ratio: 2.", f.read())
+        evals.unpack(os.path.join(self.d, "tasks", "security"))
+        home = os.path.join(self.d, "tasks", "security", ".claude")
+        with open(os.path.join(home, "agents", "cybersecurity", "cybersecurity-researcher.md")) as f:
+            text = f.read()
+        self.assertIn('python3 "%s/ai-org/hooks/scope_guard.py" auditor' % home, text)
+        self.assertNotIn("~/.claude", text)
+        self.assertTrue(os.path.exists(os.path.join(home, "skills", "security-audit", "scripts", "sec_sweep.py")))
         path = os.path.join(self.d, "p.csv")
         evals.write(path, ["date", "shop", "units"], [[t[0], t[1], t[6]] for t in evals.sales()[1]])
         self.assertRegex(evals.forecast_error(path), r"error (\d+\.\d) .* exactly \1$")

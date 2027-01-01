@@ -9,7 +9,7 @@ import common as c
 
 FREE = {"get", "list", "show", "search", "find", "read", "describe", "explore", "estimate", "quote", "cost", "price", "prices", "status",
         "balance", "cancel", "delete", "stop", "logs", "jobs", "job_display", "wait", "query", "python", "prepare", "preview", "guide", "schema",
-        "download", "count", "check", "instructions", "permission"}
+        "download", "count", "check", "instructions"}
 MAKE = {"generate", "regenerate", "edit", "extend", "animate", "design", "execute", "run", "invoke", "render", "train", "start", "build",
         "change", "control", "separate", "clone", "rent", "rental", "predictor", "refine", "sync"}
 MEDIA = {"image", "images", "video", "videos", "speech", "music", "audio", "sound", "voice", "preset", "model", "avatar", "app", "apps", "flow",
@@ -57,7 +57,7 @@ def outward(tool):
         return "phones people"
     if "invite" in words and words & {"member", "members"}:
         return "invites people to an account"
-    if "comment" in words and words & {"reply", "remove", "delete"} or "update" in words and words & {"video", "thumbnail"}:
+    if "comment" in words and words & {"reply", "remove", "delete"} and "permission" not in words or "update" in words and words & {"video", "thumbnail"}:
         return "changes something that the public can see"
     if words & {"share", "sharing"}:
         return "changes who can see something"
