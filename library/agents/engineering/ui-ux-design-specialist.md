@@ -1,6 +1,6 @@
 ---
 name: ui-ux-design-specialist
-description: 'Designs user flows, layout, visual hierarchy, interaction and accessibility, and refines the design system. Use when look, usability or a user journey matters, e.g. "improve the login page", "this screen feels cluttered", "design onboarding".'
+description: 'Designs app and page flows, layout, hierarchy, interaction and accessibility. Use when look, usability or a user journey matters, e.g. "improve the login page", "this screen feels cluttered".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: sonnet
 effort: medium

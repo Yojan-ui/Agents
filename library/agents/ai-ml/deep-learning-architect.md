@@ -1,6 +1,6 @@
 ---
 name: deep-learning-architect
-description: 'Designs and implements neural networks: transformers, CNNs, graph, diffusion and multimodal models, and their compression. Use when a custom architecture, loss or model internals change, e.g. "design a transformer for our time series", "shrink this model".'
+description: 'Designs and implements neural networks (transformers, CNN, graph, diffusion) and compresses them. Use when an architecture, loss or model internals change, e.g. "design a transformer for our time series", "shrink this model".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: opus
 effort: high

@@ -1,6 +1,6 @@
 ---
 name: cybersecurity-researcher
-description: 'Independently audits code, dependencies and systems for exploitable weaknesses, read-only. Use for security audits, vulnerability analysis, incident analysis, CTF work and review of sensitive changes, e.g. "run a security audit", "is this exploitable".'
+description: 'Independently audits code, dependencies and systems for exploitable weaknesses, read-only. Use for audits, incidents, CTF work and review of sensitive changes, e.g. "run a security audit", "is this exploitable".'
 tools: Read, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: opus
 effort: high

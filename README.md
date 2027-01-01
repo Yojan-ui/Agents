@@ -1,6 +1,6 @@
 # AI engineering organisation for Claude Code
 
-43 specialist agents, 19 Skills, automatic routing and safety hooks. Installed once in `~/.claude`, used by every application. Each application keeps its own facts in its own repository.
+48 specialist agents, 20 Skills, automatic routing and safety hooks. Installed once in `~/.claude`, used by every application. Each application keeps its own facts in its own repository.
 
 You talk to Claude normally. The main conversation is the orchestrator: it picks the specialists, runs them in parallel or in order, combines their work and checks it.
 
@@ -54,17 +54,23 @@ This creates `CLAUDE.md` with routing for that application, six context files an
 | Find real datasets and train the model on them | real-data-specialist, then an independent check of the result |
 | Judge my project and improve it | technical-judge, product-judge and impact-judge in parallel, then the specialists who fix the weakest points |
 | Research this question deeply | elite-researcher |
+| Make a reel about our product | video-editor, plus a scriptwriter, VFX artist, graphic designer or trend analyst only for the parts that are missing |
+| What is trending for food reels in India | trend-analyst alone |
 | Review the entire application | startup-cto plus security, back-end, front-end and quality reviewers |
 | Improve our go-to-market strategy | startup-cmo, venture-strategist |
 
 You can still name an agent (`@agent-startup-cto`) or run a Skill (`/security-audit`).
+
+## Video tools
+
+The video agents work with what is connected. ffmpeg (`brew install ffmpeg` on a Mac) covers cutting, captions and sound. Generated shots need an account at a service such as Higgsfield: in a terminal run `npm i -g @higgsfield/cli` and `higgsfield auth login`, or add the connector `https://mcp.higgsfield.ai/mcp` in the Claude app ([steps](https://higgsfield.ai/mcp?tab=claude)). Claude shows the price of the shots before it spends credits.
 
 ## What the hooks do
 
 | Hook | Effect |
 |---|---|
 | Session summary | Tells Claude the repository, stack, commands and context files at the start |
-| Guard | Blocks reading, writing or uploading `.env` and key files, live credentials in code, and other projects' folders. Covers the desktop app's terminal and tools from other servers. Asks before deleting, pushing, publishing, deploying, or changing infrastructure, databases or global files |
+| Guard | Blocks reading, writing or uploading `.env` and key files, live credentials in code, and other projects' folders. Covers the desktop app's terminal and tools from other servers. Asks before deleting, pushing, publishing, deploying, or changing infrastructure, databases or global files. Asks before the first paid image, video or voice generation at a service, and again after every tenth |
 | Scope guard | Keeps review agents read-only and strategy agents to documents |
 | Quality gate | If 3 or more code files or a security-sensitive file changed and nothing was tested, asks Claude once to test or say why not. If sign-in, payment or similar files or pages changed, also asks for a review by a security specialist who did not write the change |
 

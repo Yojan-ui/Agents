@@ -11,6 +11,10 @@ REGISTRY = os.path.join(ORG, "projects.json")
 CONFIG = os.path.join(ORG, "config.json")
 STATE = os.path.join(ORG, "state")
 SHELLS = ("Bash", "Monitor", "mcp__terminal__run_in_terminal")  # tools that run the shell command in their "command" field
+PAID_TOOL = re.compile(r"^(?!get|list|show|search|cancel|delete)\w*?(generate|edit|extend|upscale|animate|dub|design|execute|run|create(?=[_-](image|video|speech|music|avatar_video)))"
+                       r"[_-](\w+[_-])?(images?|videos?|speech|music|audio|sounds?|voice|presets?|model|avatar|app|flow|flow_nodes|in_flow)\b", re.I)
+PAID_COMMAND = re.compile(r"\b(higgsfield|higgs|hf)\s+generate\s+create\b|@higgsfield/cli\S*\s+generate\s+create\b")
+PAID_EVERY = 10  # approved generations before asking again
 MANIFESTS = ("package.json", "pyproject.toml", "requirements.txt", "go.mod", "Cargo.toml", "pom.xml",
              "build.gradle", "build.gradle.kts", "Gemfile", "composer.json", "pubspec.yaml", "Package.swift", "CLAUDE.md")
 
@@ -30,6 +34,16 @@ def write_json(path, data):
         json.dump(data, f, indent=2, sort_keys=True)
         f.write("\n")
     os.replace(tmp, path)
+
+
+def paid_service(tool, inp):
+    """The service whose credits this call spends on generated media, or None. Cost estimates are free."""
+    if tool in SHELLS:
+        return "Higgsfield" if PAID_COMMAND.search(str(inp.get("command", ""))) else None
+    parts = tool.split("__")
+    if parts[0] != "mcp" or len(parts) < 3 or not PAID_TOOL.search(parts[-1].replace("-", "_")):
+        return None
+    return None if any(inp.get(k) is True for k in ("estimate_only", "get_cost", "dry_run")) else parts[1]
 
 
 def hook_input():

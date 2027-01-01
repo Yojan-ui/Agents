@@ -61,7 +61,7 @@ class Install(Base):
     def test_library_is_valid(self):
         code, out = self.org("validate")
         self.assertEqual(code, 0, out)
-        self.assertIn("43 agents, 19 skills", out)
+        self.assertIn("48 agents, 20 skills", out)
 
     def test_existing_setup_survives(self):
         mine = {"model": "opus", "permissions": {"deny": ["Read(x)"]}, "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "say done"}]}]}}
@@ -327,6 +327,29 @@ class Guard(Base):
     def test_global_files_need_approval(self):
         self.assertEqual(self.verdict("Edit", {"file_path": self.claude + "/CLAUDE.md", "new_string": "x"}, self.a), "ask")
         self.assertEqual(self.verdict("Write", {"file_path": self.claude + "/ai-org/config.json", "content": "{}"}, self.a), "ask")
+
+    def test_paid_generation_asks_first_and_then_every_tenth(self):
+        video, project = "mcp__claude_ai_Higgsfield__generate_video", os.path.join(self.home, "work", "alpha")
+        made = lambda tool, inp: self.hook("quality_gate.py", {"tool_name": tool, "tool_input": inp, "hook_event_name": "PostToolUse"}, project)
+        self.assertEqual(self.verdict(video, {"prompt": "sea"}, project), "ask")
+        self.assertEqual(self.verdict(video, {"prompt": "sea"}, project), "ask", "a refused call must not open the way")
+        made(video, {"prompt": "sea"})
+        self.assertEqual(self.verdict(video, {"prompt": "sky"}, project), "pass")
+        self.assertEqual(self.verdict("mcp__runway__generate_video", {"prompt": "sky"}, project), "ask", "each service is approved on its own")
+        for _ in range(9):
+            made(video, {"prompt": "sky"})
+        self.assertEqual(self.verdict(video, {"prompt": "sky"}, project), "ask")
+        create = "higgsfield generate create kling --prompt 'a cat' --wait"
+        self.assertEqual(self.bash(create), "ask")
+        made("Bash", {"command": create})
+        self.assertEqual(self.bash(create), "pass")
+        for tool, inp in (("mcp__Elevenlabs_MCP__creative_generate_video", {"estimate_only": True}), ("mcp__Higgsfield_AI__models_list", {}),
+                          ("mcp__Canva__get-generate-image-job", {}), ("mcp__Supabase__execute_sql", {"query": "select 1"})):
+            self.assertEqual(self.verdict(tool, inp, project), "pass", tool)
+        self.assertEqual([self.bash("higgsfield model list"), self.bash("higgsfield generate cost workflow x"), self.bash("higgsfield generate list")], ["pass"] * 3)
+        with open(os.path.join(self.claude, "settings.json")) as f:
+            after = json.load(f)["hooks"]["PostToolUse"]
+        self.assertTrue(any(g["matcher"].startswith("^mcp__") and re.search(g["matcher"], video) for g in after), "nothing would count the generations")
 
     def test_bad_input_is_not_silently_allowed(self):
         self.assertEqual(self.verdict("Bash", {"command": "echo 'unbalanced"}, self.a), "pass")

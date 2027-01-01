@@ -1,6 +1,6 @@
 ---
 name: research-mode
-description: 'Runs rigorous scientific or technical research from question to conclusion: literature, gaps, hypotheses, models, experiments, ablations and reproducibility. Use when asked to research, investigate, prove or study something in depth.'
+description: 'Runs rigorous research from question to conclusion: literature, hypotheses, models, experiments, ablations. Use when asked to research, investigate, prove or study something in depth.'
 ---
 
 # Research mode

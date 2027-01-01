@@ -1,6 +1,6 @@
 ---
 name: backend-development
-description: 'Workflow for APIs, services, databases, WebSockets and integrations in the existing application, with contracts, safe migrations and failure tests. Use for server-side features and fixes.'
+description: 'Workflow for APIs, services, databases and integrations in the existing application: contracts, safe migrations, failure tests. Use for server-side features and fixes.'
 ---
 
 # Back-end development

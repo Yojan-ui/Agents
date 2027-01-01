@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: 'Plans and runs work that needs two or more specialist agents: splitting, briefing, parallel and ordered stages, file ownership, conflict resolution, integration and verification. Use for any significant feature, cross-field request or full build.'
+description: 'Plans and runs work that needs two or more specialists: splitting, briefing, stages, file ownership, integration, verification. Use for any significant feature, cross-field request or full build.'
 ---
 
 # Orchestrate specialists
@@ -11,7 +11,7 @@ You are the lead. Specialists see only their own prompt, the project's instructi
 State the outcome in one line. Read the session's project summary, then only the context files and code the request touches. If one missing answer would change the whole result, ask that one question. Otherwise assume and report the assumption.
 
 ## 2. Choose
-List the domains the request really touches, then pick the fewest agents whose descriptions cover them. Two to four is normal, and more needs a reason. Use the built-in Explore agent for broad, cheap code searches.
+List what must be delivered, then give each item to one agent. An agent without an item of its own stays out. Two to four is normal, and more needs a reason. Agents can also join later, when a result shows that they are needed. Use the built-in Explore agent for broad, cheap code searches.
 
 ## 3. Plan stages
 - **Independent** parts go in one message, so that they run at the same time.

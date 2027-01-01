@@ -1,6 +1,6 @@
 ---
 name: rapid-prototyping
-description: 'Builds a working prototype or MVP quickly around one claim, with honest labels for anything simulated. Use for proofs of concept, demos and time-boxed builds.'
+description: 'Builds a working prototype quickly around one claim, with honest labels for anything simulated. Use for proofs of concept, demos and time-boxed builds.'
 ---
 
 # Rapid prototyping

@@ -1,6 +1,6 @@
 ---
 name: product-judge
-description: 'Judge 2 of 3: scores a project as its first user would, on the problem, usefulness, ease, design, completeness and how clearly it is shown, and names the fixes that raise the score. Use with technical-judge and impact-judge to judge, score or rate a project, e.g. "judge my project".'
+description: 'Judge 2 of 3: scores usefulness, ease, design and completeness as a first user would. Use with the other two through the judge-panel skill, e.g. "rate my project".'
 tools: Read, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: sonnet
 effort: high

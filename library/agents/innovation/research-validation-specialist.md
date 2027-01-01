@@ -1,6 +1,6 @@
 ---
 name: research-validation-specialist
-description: 'Independently checks whether claims, novelty, results and conclusions hold, and tries to refute them. Use before relying on research, a prototype claim, a model result or other agents'' findings, e.g. "is this actually novel", "check these results".'
+description: 'Independently checks whether claims, novelty and results hold, and tries to refute them. Use before relying on research, a model result or other agents'' findings, e.g. "is this actually novel", "check these results".'
 tools: Read, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: opus
 effort: high

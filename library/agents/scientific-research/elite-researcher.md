@@ -1,6 +1,6 @@
 ---
 name: elite-researcher
-description: 'Answers the hardest open questions in depth, in any field: reads primary sources, derives, runs small decisive experiments and says what the project should do. Use when a question is deep, disputed or crosses fields, e.g. "research this deeply", "what is the best known method for this".'
+description: 'Answers the hardest open questions in any field: reads primary sources, derives, runs small decisive experiments. Use when a question is deep, disputed or crosses fields, e.g. "research this deeply", "what is the best known method".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: opus
 effort: xhigh

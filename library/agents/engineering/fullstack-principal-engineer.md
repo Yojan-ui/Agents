@@ -1,6 +1,6 @@
 ---
 name: fullstack-principal-engineer
-description: 'Delivers whole features across UI, API and database as one coherent change, and debugs faults that cross layers. Use when one owner should carry a vertical slice or a bug''s layer is unknown, e.g. "add team invites", "saving fails randomly".'
+description: 'Delivers one feature across UI, API and database, and debugs faults that cross layers. Use when one owner should carry a slice or a bug''s layer is unknown, e.g. "add team invites", "saving fails randomly".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: sonnet
 effort: high

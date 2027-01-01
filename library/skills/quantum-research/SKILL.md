@@ -1,6 +1,6 @@
 ---
 name: quantum-research
-description: 'Workflow for quantum algorithm research and hybrid quantum-classical experiments with classical baselines and resource estimates. Use for quantum computing, QAOA, amplitude estimation, quantum ML or optimisation.'
+description: 'Workflow for quantum algorithms and hybrid experiments with classical baselines and resource estimates. Use for quantum computing, QAOA, amplitude estimation or quantum ML.'
 ---
 
 # Quantum research

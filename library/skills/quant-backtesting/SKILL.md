@@ -1,6 +1,6 @@
 ---
 name: quant-backtesting
-description: 'Workflow for testing trading strategies without fooling yourself: point-in-time data, lagged signals, costs, walk-forward and deflated Sharpe. Use for any backtest, alpha idea or strategy review.'
+description: 'Workflow for honest strategy tests: point-in-time data, lagged signals, costs, walk-forward, deflated Sharpe. Use for any backtest, alpha idea or strategy review.'
 ---
 
 # Quant backtesting

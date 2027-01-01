@@ -1,6 +1,6 @@
 ---
 name: quantum-quantitative-finance-researcher
-description: 'Applies quantum algorithms to finance: QAOA and annealing for portfolios, amplitude estimation for pricing and risk, hybrid methods. Use when quantum computing meets trading, pricing or optimisation, e.g. "quantum portfolio optimisation engine".'
+description: 'Applies quantum algorithms to finance: QAOA and annealing for portfolios, amplitude estimation for pricing and risk. Use when quantum computing meets finance, e.g. "quantum portfolio optimisation engine".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: opus
 effort: high

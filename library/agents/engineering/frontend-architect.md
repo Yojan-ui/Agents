@@ -1,6 +1,6 @@
 ---
 name: frontend-architect
-description: 'Designs and builds web front ends in React, Next.js and TypeScript, including Three.js, WebGL and animation. Use when a page, component, client state, rendering or front-end speed changes, e.g. "improve the login page", "add a dashboard".'
+description: 'Designs and builds web front ends, including Three.js, WebGL and animation. Use when a page, component, client state or front-end speed changes, e.g. "improve the login page", "add a dashboard".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: sonnet
 effort: medium

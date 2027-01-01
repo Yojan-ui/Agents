@@ -1,6 +1,6 @@
 ---
 name: financial-modelling-researcher
-description: 'Builds and audits financial models: forecasts, three-statement, DCF, LBO, M&A, SaaS and Monte Carlo valuation. Use for valuation, projections or a financial engine in the app, e.g. "improve the financial modelling engine", "value this company".'
+description: 'Builds and audits financial models: forecasts, three-statement, DCF, LBO, M&A, SaaS, Monte Carlo. Use for valuation, projections or a financial engine in the app, e.g. "improve the financial modelling engine", "value this company".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: opus
 effort: high

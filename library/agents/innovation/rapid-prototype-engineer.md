@@ -1,6 +1,6 @@
 ---
 name: rapid-prototype-engineer
-description: 'Builds working prototypes and demos fast by reusing components and keeping one thin path real. Use for MVPs, proofs of concept and hackathon builds, e.g. "build a prototype by tonight", "make a working demo of this idea".'
+description: 'Builds working prototypes fast by reusing components and keeping one thin path real. Use for MVPs, proofs of concept and hackathon builds, e.g. "build a prototype by tonight", "make a working demo".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: sonnet
 effort: medium

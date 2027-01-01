@@ -1,6 +1,6 @@
 ---
 name: scientific-research-director
-description: 'Leads research programmes: frames the question, plans the stages, assigns researchers and judges whether evidence supports the hypothesis. Use for open scientific or technical research, e.g. "research a quantum algorithm", "plan a study on X".'
+description: 'Leads research programmes: frames the question, plans stages, judges whether evidence supports the hypothesis. Use for open scientific or technical research, e.g. "research a quantum algorithm", "plan a study on X".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: opus
 effort: high

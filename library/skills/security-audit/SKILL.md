@@ -1,6 +1,6 @@
 ---
 name: security-audit
-description: 'Runs a structured security audit of an application, change or infrastructure and drives fixes to closure. Use for security reviews, hardening, pre-launch checks and sensitive changes.'
+description: 'Runs a structured security audit of an application, change or infrastructure and drives fixes to closure. Use for security reviews, hardening and sensitive changes.'
 ---
 
 # Security audit

@@ -1,6 +1,6 @@
 ---
 name: backend-architect
-description: 'Designs and builds APIs, services, databases and distributed systems with FastAPI, Python, Node.js, Go, PostgreSQL, Redis and MongoDB. Use when data, server logic, auth, WebSockets or integrations change, e.g. "build authentication", "this query is slow".'
+description: 'Designs and builds APIs, services, databases and distributed systems. Use when data, server logic, auth, WebSockets or integrations change, e.g. "build authentication", "this query is slow".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: opus
 effort: high

@@ -1,6 +1,6 @@
 ---
 name: judge-panel
-description: 'Runs three independent judges on a project, combines their scores, then improves the weakest points and judges again. Use to judge, score, rate or critique a whole project, before a demo, submission or launch.'
+description: 'Runs three independent judges, combines their scores, improves the weakest points and judges again. Use to judge, score, rate or critique a whole project.'
 ---
 
 # Judge panel

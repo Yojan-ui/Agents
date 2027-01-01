@@ -1,6 +1,6 @@
 ---
 name: application-security-architect
-description: 'Designs and implements application defences: authentication, authorisation, sessions, input handling, secrets and threat models. Use when login, permissions, payments, personal data or security fixes are involved, e.g. "make authentication more secure".'
+description: 'Designs and builds application defences: authentication, authorisation, sessions, input handling, secrets, threat models. Use for login, permissions, payments, personal data or security fixes, e.g. "make authentication more secure".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: opus
 effort: high

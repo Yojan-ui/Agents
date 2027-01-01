@@ -39,7 +39,8 @@ HOOKS = {
     "DirectoryAdded": [("", "session_context.py", 10)],
     "PreToolUse": [("Bash|Monitor|Read|Edit|Write|NotebookEdit|Grep|Glob|SendUserFile", "guard.py", 10), ("^mcp__", "guard.py", 10)],
     "PostToolUse": [("Edit|Write|NotebookEdit|Bash|Monitor|Agent|Task", "quality_gate.py", 10), ("^mcp__terminal__run_in_terminal$", "quality_gate.py", 10),
-                    ("__(request_directory|change_directory)$", "session_context.py", 10)],
+                    ("__(request_directory|change_directory)$", "session_context.py", 10),
+                    ("^mcp__.*(image|video|speech|music|audio|sound|voice|preset|model|avatar|flow|run_app)", "quality_gate.py", 10)],
     "Stop": [("", "quality_gate.py", 10)],
 }
 AGENT_KEYS = {"name", "description", "tools", "disallowedTools", "model", "permissionMode", "maxTurns", "autoCompactWindow", "skills",
@@ -350,7 +351,7 @@ def validate(a=None, quiet=False):
     # every agent, skill and script mentioned anywhere must exist
     texts = [(p, read(p)) for p in agents + [os.path.join(LIB, "skills", s, "SKILL.md") for s in skills]
              + [os.path.join(LIB, "rules", "ai-org.md")]]
-    suffix = r"(?:architect|specialist|engineer|researcher|scientist|strategist|officer|director|editor|judge|cto|cmo)"
+    suffix = r"(?:architect|specialist|engineer|researcher|scientist|strategist|officer|director|editor|judge|artist|designer|scriptwriter|analyst|cto|cmo)"
     known = set(names) | set(skills)
     for p, t in texts:
         for w in set(re.findall(r"\b[a-z]+(?:-[a-z]+)*-%s\b" % suffix, t)):

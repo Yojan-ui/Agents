@@ -1,6 +1,6 @@
 ---
 name: chief-innovation-officer
-description: 'Leads hackathon and innovation work: deconstructs the problem, sets the bar for novelty and chooses which concept to build. Use to start a hackathon, a new product concept or an R&D bet, e.g. "novel AI hackathon prototype", "find us a breakthrough idea".'
+description: 'Leads hackathon and innovation work: deconstructs the problem, sets the bar for novelty, chooses the concept. Use to start a hackathon, product concept or R&D bet, e.g. "novel AI hackathon prototype", "find us a breakthrough idea".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: opus
 effort: high

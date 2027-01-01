@@ -1,6 +1,6 @@
 ---
 name: mathematical-modelling-researcher
-description: 'Formulates, derives, proves and numerically solves mathematical models: optimisation, dynamics, probability, algorithms and complexity. Use when equations, proofs or bounds are needed, e.g. "derive the gradient", "model this process", "quantum algorithm complexity".'
+description: 'Formulates, derives, proves and solves mathematical models: optimisation, dynamics, probability, complexity. Use when equations, proofs or bounds are needed, e.g. "derive the gradient", "model this process".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: opus
 effort: high

@@ -1,6 +1,6 @@
 ---
 name: software-quality-engineer
-description: 'Plans and writes unit, integration, end-to-end and performance tests, and hunts regressions. Use after significant changes, when tests are missing or flaky, or before release, e.g. "add tests", "is this ready to ship", "fix the flaky suite".'
+description: 'Writes unit, integration, end-to-end and performance tests and hunts regressions. Use when tests are missing or flaky, or before release, e.g. "add tests", "is this ready to ship".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: sonnet
 effort: medium

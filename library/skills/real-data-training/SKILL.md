@@ -1,6 +1,6 @@
 ---
 name: real-data-training
-description: 'Workflow for finding real datasets and training a project''s models on them: need, search, origin and licence, checks, leak-free split, baseline, comparison with the old model. Use when real data is wanted or a model learned from synthetic data.'
+description: 'Workflow for finding real datasets and training on them: search, licence, checks, leak-free split, comparison with the old model. Use when real data is wanted or a model learned from made-up data.'
 ---
 
 # Train on real data

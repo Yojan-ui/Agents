@@ -1,6 +1,6 @@
 ---
 name: devops-infrastructure-engineer
-description: 'Builds CI/CD, containers, cloud infrastructure, observability and release processes. Use when pipelines, Docker, Kubernetes, Terraform, hosting, monitoring or build speed change, e.g. "set up CI", "containerise this", "why does the build fail".'
+description: 'Builds CI/CD, containers, cloud infrastructure, monitoring and release processes. Use when pipelines, Docker, Kubernetes, Terraform, hosting or build speed change, e.g. "set up CI", "why does the build fail".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: sonnet
 effort: medium

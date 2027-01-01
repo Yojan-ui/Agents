@@ -1,6 +1,6 @@
 ---
 name: unconventional-rnd-architect
-description: 'Generates unusual, cross-disciplinary technical concepts and tests whether physics, mathematics and data allow them. Use when ordinary approaches are not enough or originality is judged, e.g. "something nobody expects", "combine biology and networking".'
+description: 'Generates unusual cross-disciplinary technical concepts and tests whether physics, maths and data allow them. Use when originality is judged or ordinary approaches fail, e.g. "something nobody expects".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: opus
 effort: high

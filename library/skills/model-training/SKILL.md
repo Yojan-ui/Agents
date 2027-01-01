@@ -1,6 +1,6 @@
 ---
 name: model-training
-description: 'Workflow for training and fine-tuning runs: data checks, pilot, LoRA or full tuning, distributed setup, evaluation and hand-over. Use when a model has to be trained, tuned, resumed or debugged.'
+description: 'Workflow for training and fine-tuning runs: data checks, pilot, LoRA or full tuning, evaluation, hand-over. Use when a model has to be trained, tuned or debugged.'
 ---
 
 # Model training

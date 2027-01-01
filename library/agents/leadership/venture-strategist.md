@@ -1,6 +1,6 @@
 ---
 name: venture-strategist
-description: 'Shapes business strategy, business model, moat, partnerships, fundraising story and expansion. Use for strategic choices, investors or competition at company level, e.g. "prepare our pitch", "which market first", "how do we defend this".'
+description: 'Shapes business model, moat, partnerships, fundraising story and expansion. Use for company-level strategy, investors or competition, e.g. "prepare our pitch", "which market first".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: sonnet
 effort: high

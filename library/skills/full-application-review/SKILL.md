@@ -1,6 +1,6 @@
 ---
 name: full-application-review
-description: 'Reviews a whole application across architecture, code, security, data, tests, operations, UX and product fit, and returns one ranked action list. Use for complete reviews, due diligence, pre-launch checks and inherited codebases.'
+description: 'Reviews a whole application across code, security, data, tests, operations, UX and product fit, and returns one ranked list. Use for complete reviews, due diligence and inherited codebases.'
 ---
 
 # Full application review

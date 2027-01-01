@@ -1,6 +1,6 @@
 ---
 name: real-data-specialist
-description: 'Finds real datasets for any project, checks licence, origin, quality and leakage, replaces made-up data, then trains and tests the project''s models on them. Use when a project needs real data or learned from synthetic data, e.g. "find real datasets for this", "train it on real data".'
+description: 'Finds real datasets, checks licence, origin and leakage, then trains and tests the project''s models on them. Use when a project lacks real data or learned from made-up data, e.g. "find real datasets for this", "train it on real data".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: sonnet
 effort: high

@@ -1,6 +1,6 @@
 ---
 name: cloud-security-specialist
-description: 'Secures cloud accounts, identity, networks, containers, Kubernetes and CI/CD supply chains. Use when IAM, infrastructure code, buckets, clusters, secrets storage or pipeline permissions are involved, e.g. "review our AWS setup", "lock down the pipeline".'
+description: 'Secures cloud accounts, IAM, networks, containers, Kubernetes and CI/CD supply chains. Use when infrastructure code, buckets, clusters or pipeline permissions are involved, e.g. "review our AWS setup", "lock down the pipeline".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: sonnet
 effort: high

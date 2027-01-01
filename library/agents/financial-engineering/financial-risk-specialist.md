@@ -1,6 +1,6 @@
 ---
 name: financial-risk-specialist
-description: 'Measures and limits market, credit, liquidity and model risk with VaR, expected shortfall, stress tests and exposure limits. Use when losses, drawdowns, limits or model validation matter, e.g. "stress test the portfolio", "what could we lose".'
+description: 'Measures and limits market, credit, liquidity and model risk: VaR, expected shortfall, stress tests. Use when losses, drawdowns or limits matter, e.g. "stress test the portfolio", "what could we lose".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: sonnet
 effort: high

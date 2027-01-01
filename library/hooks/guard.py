@@ -2,7 +2,7 @@
 """PreToolUse guard: secrets, other projects' files, and actions that need the user's approval.
 
 deny: reading or writing secret files, writing live credentials, touching another registered project.
-ask:  deleting, deploying, publishing, pushing, rewriting history, changing shared data, infrastructure or global files.
+ask:  deleting, deploying, publishing, pushing, rewriting history, changing shared data, infrastructure or global files, spending media credits.
 It inspects tool input text. It is a guard rail against mistakes, not a sandbox.
 """
 import os
@@ -285,9 +285,20 @@ def check(data):
     return None
 
 
+def check_spending(data):
+    """Ask before the first paid generation at a service, and again after every tenth. quality_gate.py counts them."""
+    service = c.paid_service(data.get("tool_name", ""), data.get("tool_input") or {})
+    done = c.read_json(c.state_file(data.get("session_id"), ".paid"), {}).get(service, 0) if service else 1
+    if service and done % c.PAID_EVERY == 0:
+        return "ask", ("This spends credits at %s (%d generations so far in this session). Approve only if you agreed to the cost. "
+                       "The next question comes after %d more." % (service, done, c.PAID_EVERY))
+    return None
+
+
 if __name__ == "__main__":
     try:
-        result = check(c.hook_input())
+        call = c.hook_input()
+        result = check(call) or check_spending(call)
     except Exception as e:
         result = ("ask", "The guard could not check this call (%s: %s), so please confirm it." % (type(e).__name__, e))
     if result:

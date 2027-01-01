@@ -1,6 +1,6 @@
 ---
 name: hackathon-innovation
-description: 'Runs the full hackathon workflow from problem statement to ranked concepts, working prototype, demo and judge questions. Use when a hackathon brief, challenge statement or competition is given, or a novel prototype is wanted.'
+description: 'Runs the hackathon workflow from problem statement to ranked concepts, prototype, demo and judge questions. Use for a hackathon brief, competition or novel prototype.'
 ---
 
 # Hackathon innovation

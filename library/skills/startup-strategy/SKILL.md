@@ -1,6 +1,6 @@
 ---
 name: startup-strategy
-description: 'Workflow for company-level decisions: positioning, go-to-market, pricing, product direction, fundraising and business model. Use for startup growth, launch, market and investor questions.'
+description: 'Workflow for company-level decisions: positioning, go-to-market, pricing, product direction, fundraising. Use for startup growth, launch, market and investor questions.'
 ---
 
 # Startup strategy

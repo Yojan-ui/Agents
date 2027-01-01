@@ -20,14 +20,14 @@ If you edited an installed file directly, `install` leaves it alone and says so.
 
 Files are in `library/agents/<division>/<name>.md`.
 
-1. The `description` decides when Claude uses the agent. Say what it does, "Use when ...", and give an example request. Keep it under 330 characters, because every session loads it.
+1. The `description` decides when Claude uses the agent. Say what it does, "Use when ...", and give an example request. Aim for 200 characters, because every session loads it. `validate` prints the total for all agents, which should not grow when you add one: shorten others to make room.
 2. Keep all eleven sections. They load only when the agent runs.
 3. End with one protocol line, which `install` replaces with the shared text in `library/protocols/`:
    - `@@builder@@` changes code
    - `@@advisor@@` writes documents only
    - `@@auditor@@` reads only
 4. Advisors and auditors also need the `scope_guard.py` hook in their front matter. Copy it from a similar agent.
-5. Do not give an agent the `Agent` tool or `memory: user`. The first multiplies cost, and the second would mix projects.
+5. List its tools, and name each connector it needs, such as `mcp__higgsfield__*`. An agent without a list receives every connector on the computer. A connector from claude.ai is named `mcp__claude_ai_<Name>__*`. Do not give an agent the `Agent` tool or `memory: user`. The first multiplies cost, and the second would mix projects.
 6. Add a row to `library/rules/ai-org.md` only if the description alone does not route well. Then recheck `tests/routing-scenarios.md`.
 
 Before adding an agent, check that no existing one covers the work. To retire one, delete its file, fix the references `validate` reports, and install.
@@ -51,7 +51,7 @@ Use the lightest option that works:
 
 ## Models and cost
 
-19 agents use Opus and 24 use Sonnet. Change `model:` or `effort:` in an agent's file to spend less or more. Run `/usage` in Claude Code to see what uses your plan.
+20 agents use Opus and 28 use Sonnet. Change `model:` or `effort:` in an agent's file to spend less or more. Run `/usage` in Claude Code to see what uses your plan.
 
 ## Remove
 

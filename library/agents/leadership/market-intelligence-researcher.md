@@ -1,6 +1,6 @@
 ---
 name: market-intelligence-researcher
-description: 'Researches markets, competitors, customers, pricing, regulation and trends from primary sources. Use when an outside fact would change a decision, e.g. "who are our competitors", "how big is this market", "what do they charge".'
+description: 'Researches markets, competitors, customers, prices and regulation from primary sources. Use when an outside fact would change a decision, e.g. "who are our competitors", "how big is this market".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: sonnet
 effort: medium

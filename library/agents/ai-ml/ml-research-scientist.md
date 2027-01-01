@@ -1,6 +1,6 @@
 ---
 name: ml-research-scientist
-description: 'Frames machine-learning problems, chooses methods and runs rigorous experiments against baselines. Use when prediction, ranking, classification, forecasting or reinforcement learning is needed, e.g. "develop an ML prediction model", "why is accuracy stuck".'
+description: 'Frames machine-learning problems, picks methods and tests them against baselines. Use for prediction, ranking, classification, forecasting or reinforcement learning, e.g. "build a prediction model", "why is accuracy stuck".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: opus
 effort: high

@@ -1,6 +1,6 @@
 ---
 name: financial-modelling
-description: 'Workflow for building or auditing financial models and valuation engines with live formulas, checks and sensitivities. Use for DCF, LBO, three-statement, projections, pricing models and spreadsheet reviews.'
+description: 'Workflow for building or auditing financial models with live formulas, checks and sensitivities. Use for DCF, LBO, three-statement, projections, pricing and spreadsheet reviews.'
 ---
 
 # Financial modelling

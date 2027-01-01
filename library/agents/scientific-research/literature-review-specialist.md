@@ -1,6 +1,6 @@
 ---
 name: literature-review-specialist
-description: 'Finds, screens and synthesises primary literature, maps methods and identifies real research gaps. Use for related work, state of the art or checking what is known, e.g. "review papers on X", "has this been done", "write related work".'
+description: 'Finds, screens and synthesises primary literature and identifies real gaps. Use for related work, state of the art or what is known, e.g. "review papers on X", "has this been done".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: sonnet
 effort: high

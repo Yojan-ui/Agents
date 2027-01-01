@@ -1,6 +1,6 @@
 ---
 name: technical-judge
-description: 'Judge 1 of 3: scores whether a project really works, from correctness and architecture to tests, speed and proof of its numbers, and names the fixes that raise the score. Use with product-judge and impact-judge to judge, score or rate a project, e.g. "judge my project", "how good is this".'
+description: 'Judge 1 of 3: scores whether the project really works: correctness, architecture, tests, speed, proof of its numbers. Use with the other two through the judge-panel skill, e.g. "score my project".'
 tools: Read, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: opus
 effort: high

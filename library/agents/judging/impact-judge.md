@@ -1,6 +1,6 @@
 ---
 name: impact-judge
-description: 'Judge 3 of 3: scores whether a project matters: originality against what exists, size of the benefit, honesty of its claims, feasibility and staying power, and names the fixes that raise the score. Use with technical-judge and product-judge to judge, score or rate a project, e.g. "judge my project".'
+description: 'Judge 3 of 3: scores originality, size of benefit, honesty of claims and staying power. Use with the other two through the judge-panel skill, e.g. "judge my project".'
 tools: Read, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: sonnet
 effort: high

@@ -1,9 +1,10 @@
 """Checking tools that ship inside Skills. Run: python3 -m unittest discover -s tests"""
-import contextlib, io, os, random, sys, tempfile, unittest, zipfile
+import contextlib, io, json, os, random, shutil, subprocess, sys, tempfile, unittest, urllib.error, zipfile
+from datetime import datetime, timezone
 SKILLS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "library", "skills")
-for skill in ("frontend-development", "security-audit", "financial-modelling", "quant-backtesting", "real-data-training"):
+for skill in ("frontend-development", "security-audit", "financial-modelling", "quant-backtesting", "real-data-training", "video-production"):
     sys.path.insert(0, os.path.join(SKILLS, skill, "scripts"))
-import check_dataset, find_datasets, page_audit, qstats, sec_sweep, xlsx_audit
+import check_dataset, find_datasets, page_audit, qstats, sec_sweep, trends, video_check, xlsx_audit
 
 
 def run(mod, *args):
@@ -220,6 +221,80 @@ class Datasets(Base):
             self.assertEqual("may not be real" in str(find_datasets.row("x", "t", "u", "mit", "", "", text)["flags"]), bool(made), text)
         answers.clear()
         self.assertEqual(run(find_datasets, "solar")[0], 2)
+
+
+GOOGLE = """<rss xmlns:ht="https://trends.google.com/trending/rss"><channel><title>Daily</title>
+<item><title>monsoon &amp; rain</title><ht:approx_traffic>2000+</ht:approx_traffic><pubDate>Thu, 31 Dec 2026 20:00:00 -0800</pubDate>
+<ht:news_item><ht:news_item_title><![CDATA[Rain in the city]]></ht:news_item_title><ht:news_item_url>https://news.example/a</ht:news_item_url></ht:news_item></item>
+<item><title>new phone</title><ht:approx_traffic>500+</ht:approx_traffic><pubDate>broken</pubDate></item></channel></rss>"""
+WIKI = json.dumps({"items": [{"year": "2026", "month": "12", "day": "31", "articles": [
+    {"article": "Main_Page", "project": "en.wikipedia", "views_ceil": 9000}, {"article": "Cricket_World_Cup", "project": "en.wikipedia", "views_ceil": 7000}]}]})
+
+
+class Trends(Base):
+    now = datetime(2027, 1, 1, 7, 0, tzinfo=timezone.utc)
+
+    def look(self, get, *args):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = trends.main(list(args), get=get, now=self.now)
+        return code, buf.getvalue()
+
+    def test_reads_both_sources(self):
+        code, out = self.look(lambda url: GOOGLE if "google" in url else WIKI, "--country", "in")
+        self.assertEqual(code, 0)
+        self.assertIn("monsoon & rain | 2000+ searches | 3 h ago | Rain in the city | https://news.example/a", out)
+        self.assertIn("new phone | 500+ searches | start unknown", out)
+        self.assertIn("Cricket World Cup | 7,000 reads | 2026-12-31", out)
+        self.assertNotIn("Main Page", out)
+
+    def test_filter_and_honest_gaps(self):
+        def get(url):
+            if "google" in url:
+                return GOOGLE
+            raise urllib.error.HTTPError(url, 404, "not yet", {}, None)
+        code, out = self.look(get, "--country", "IN", "--about", "phone")
+        self.assertEqual(code, 0)
+        self.assertIn("new phone", out)
+        self.assertNotIn("monsoon", out)
+        self.assertIn("NOT SEARCHED", out)
+        self.assertIn("NOTHING about gardening", self.look(lambda url: GOOGLE if "google" in url else WIKI, "--country", "IN", "--about", "gardening")[1])
+
+    def test_all_sources_down_is_a_failure(self):
+        def get(url):
+            raise OSError("no network")
+        self.assertEqual(self.look(get, "--country", "IN")[0], 1)
+        self.assertEqual(self.look(get, "--country", "India")[0], 2)
+
+
+@unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "needs ffmpeg")
+class Video(Base):
+    def make(self, name, *args):
+        p = os.path.join(self.d, name)
+        subprocess.run(["ffmpeg", "-y", "-v", "error", *args, "-c:v", "libx264", "-preset", "ultrafast", p], check=True)
+        return p
+
+    def test_good_reel_passes(self):
+        p = self.make("it's good.mp4", "-f", "lavfi", "-i", "testsrc2=s=1080x1920:d=1", "-f", "lavfi", "-i", "mandelbrot=s=1080x1920:r=25",
+                      "-f", "lavfi", "-i", "sine=f=300:d=3", "-filter_complex",
+                      "[1:v]trim=duration=2,setpts=PTS-STARTPTS[m];[0:v][m]concat=n=2[v];[2:a]volume=8dB[a]", "-map", "[v]", "-map", "[a]", "-pix_fmt", "yuv420p")
+        sheet = os.path.join(self.d, "sheet.jpg")
+        code, out = run(video_check, p, "--for", "reels", "--sheet", sheet)
+        self.assertEqual(code, 0, out)
+        self.assertIn("First cut at 1.0 s", out)
+        self.assertNotIn("PROBLEM", out)
+        self.assertGreater(os.path.getsize(sheet), 5000)
+
+    def test_bad_file_is_refused(self):
+        p = self.make("bad.mp4", "-f", "lavfi", "-i", "color=black:s=640x360:d=1", "-f", "lavfi", "-i", "testsrc2=s=640x360:d=2",
+                      "-filter_complex", "[0:v][1:v]concat=n=2[v]", "-map", "[v]", "-pix_fmt", "yuv444p")
+        code, out = run(video_check, p)
+        self.assertEqual(code, 1)
+        for text in ("not vertical", "too small", "black picture at 0.0 s", "yuv420p", "no sound track"):
+            self.assertIn(text, out)
+        code, out = run(video_check, self.put("text.mp4", "hello"))
+        self.assertEqual(code, 1)
+        self.assertIn("PROBLEM", out)
 
 
 if __name__ == "__main__":

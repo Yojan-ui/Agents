@@ -1,6 +1,6 @@
 ---
 name: startup-cmo
-description: 'Owns positioning, messaging, brand, go-to-market, growth and acquisition channels. Use for launches, landing-page copy, campaigns, SEO or finding customers, e.g. "improve our go-to-market strategy", "why don''t visitors convert".'
+description: 'Owns positioning, messaging, brand, go-to-market, growth and channels. Use for launches, landing-page copy, campaigns, SEO or finding customers, e.g. "improve our go-to-market strategy", "why don''t visitors convert".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: sonnet
 effort: medium

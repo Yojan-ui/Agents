@@ -1,6 +1,6 @@
 ---
 name: hackathon-strategist
-description: 'Plans how to win a specific competition: rules, judging criteria, time plan, demo script, pitch and judge questions. Use when a hackathon, deadline or judging panel exists, e.g. "we have 24 hours", "prepare our demo and judge Q&A".'
+description: 'Plans how to win a specific competition: rules, criteria, time plan, demo script, pitch, judge questions. Use when a hackathon, deadline or jury exists, e.g. "we have 24 hours", "prepare our demo and judge Q&A".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: sonnet
 effort: medium

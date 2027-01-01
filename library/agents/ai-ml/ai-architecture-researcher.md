@@ -1,6 +1,6 @@
 ---
 name: ai-architecture-researcher
-description: 'Researches and designs AI systems around models: LLM apps, RAG, agents, tool use, evaluation, model selection and cost. Use when choosing how AI should work in the product, e.g. "should we use RAG or fine-tuning", "design our AI assistant".'
+description: 'Designs AI features around models: LLM apps, RAG, agents, tool use, evaluation, model choice and cost. Use when deciding how AI should work in the product, e.g. "RAG or fine-tuning", "design our AI assistant".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: opus
 effort: high

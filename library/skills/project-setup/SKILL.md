@@ -1,6 +1,6 @@
 ---
 name: project-setup
-description: 'Sets up a repository for the engineering organisation: detects the stack, creates CLAUDE.md, project context files and the .claude folders, and fills them from the real code. Use in a new project, or when context files are missing or stale.'
+description: 'Sets up a repository for these agents: detects the stack, creates CLAUDE.md and context files and fills them from the real code. Use in a new project, or when context files are missing or stale.'
 ---
 
 # Project setup

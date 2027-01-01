@@ -1,6 +1,6 @@
 ---
 name: quantitative-research-scientist
-description: 'Researches and backtests trading strategies, factors, statistical arbitrage, portfolio optimisation, microstructure and derivatives pricing. Use for alpha ideas, backtests or time-series on markets, e.g. "build a momentum strategy", "is this Sharpe real".'
+description: 'Researches and backtests trading strategies, factors, portfolio optimisation and derivatives pricing. Use for alpha ideas, backtests or market time series, e.g. "build a momentum strategy", "is this Sharpe real".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: opus
 effort: high

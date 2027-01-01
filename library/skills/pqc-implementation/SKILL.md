@@ -1,6 +1,6 @@
 ---
 name: pqc-implementation
-description: 'Workflow for adding or migrating to post-quantum cryptography: inventory, protocol choice, hybrid design, integration, testing and rollback. Use for ML-KEM, ML-DSA, SLH-DSA or quantum-safe requests in an application.'
+description: 'Workflow for adding post-quantum cryptography: inventory, protocol choice, hybrid design, testing, rollback. Use for ML-KEM, ML-DSA, SLH-DSA or quantum-safe requests.'
 ---
 
 # Post-quantum implementation

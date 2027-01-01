@@ -1,6 +1,6 @@
 ---
 name: research-paper-development
-description: 'Workflow for turning finished research into a paper, IEEE-style by default: claims, evidence, structure, figures, citations and review replies. Use for manuscripts, abstracts, related work and rebuttals.'
+description: 'Workflow for turning finished research into a paper, IEEE-style by default. Use for manuscripts, abstracts, related work, figures, citations and rebuttals.'
 ---
 
 # Research paper development

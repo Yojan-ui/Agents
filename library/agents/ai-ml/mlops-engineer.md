@@ -1,6 +1,6 @@
 ---
 name: mlops-engineer
-description: 'Deploys and operates models: serving, registries, pipelines, monitoring, drift, rollback and inference cost. Use when a model must reach production or misbehaves there, e.g. "serve this model behind an API", "predictions got worse".'
+description: 'Deploys and operates models: serving, pipelines, monitoring, drift, rollback, inference cost. Use when a model must reach production or misbehaves there, e.g. "serve this model behind an API", "predictions got worse".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: sonnet
 effort: medium

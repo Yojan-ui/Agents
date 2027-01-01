@@ -1,6 +1,6 @@
 ---
 name: pqc-research-specialist
-description: 'Selects, integrates and migrates to post-quantum cryptography: ML-KEM, ML-DSA, SLH-DSA, hybrids, lattice security, side channels. Use for quantum-safe encryption or signatures in code, e.g. "implement ML-KEM", "make our key exchange post-quantum".'
+description: 'Selects, integrates and migrates to post-quantum cryptography: ML-KEM, ML-DSA, SLH-DSA, hybrids, side channels. Use for quantum-safe encryption or signatures in code, e.g. "implement ML-KEM", "make our key exchange post-quantum".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: opus
 effort: high

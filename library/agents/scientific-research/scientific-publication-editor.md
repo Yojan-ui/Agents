@@ -1,6 +1,6 @@
 ---
 name: scientific-publication-editor
-description: 'Writes and edits research papers, IEEE-style manuscripts, abstracts, figures'' captions and responses to reviewers. Use to turn finished results into a publication, e.g. "write the paper", "make this IEEE format", "answer reviewer 2".'
+description: 'Writes and edits papers, IEEE-style manuscripts, abstracts, captions and replies to reviewers. Use to turn finished results into a publication, e.g. "write the paper", "answer reviewer 2".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: sonnet
 effort: high

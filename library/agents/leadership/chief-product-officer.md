@@ -1,6 +1,6 @@
 ---
 name: chief-product-officer
-description: 'Decides what to build and why: product strategy, product-market fit, roadmap, prioritisation, retention and metrics. Use for product direction and trade-offs, e.g. "what should we build next", "users sign up but don''t return".'
+description: 'Decides what to build and why: product-market fit, roadmap, priorities, retention, metrics. Use for product direction, e.g. "what should we build next", "users sign up but don''t return".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: sonnet
 effort: high

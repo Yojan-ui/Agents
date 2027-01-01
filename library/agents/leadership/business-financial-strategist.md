@@ -1,6 +1,6 @@
 ---
 name: business-financial-strategist
-description: 'Plans startup finances: pricing, revenue models, unit economics, budgets, runway, projections and fundraising numbers. Use when a business decision turns on money, e.g. "how should we price this", "how long is our runway".'
+description: 'Plans startup finances: pricing, unit economics, budgets, runway, projections, fundraising numbers. Use when a business decision turns on money, e.g. "how should we price this", "how long is our runway".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: sonnet
 effort: high

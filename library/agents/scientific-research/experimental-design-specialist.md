@@ -1,6 +1,6 @@
 ---
 name: experimental-design-specialist
-description: 'Designs experiments, A/B tests, benchmarks and ablations with power, controls and analysis plans. Use before collecting data or comparing methods, e.g. "design the ablation study", "how many samples do we need", "set up this A/B test".'
+description: 'Designs experiments, A/B tests, benchmarks and ablations with power, controls and analysis plans. Use before collecting data or comparing methods, e.g. "design the ablation study", "how many samples do we need".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: sonnet
 effort: high

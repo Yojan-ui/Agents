@@ -1,6 +1,6 @@
 ---
 name: ml-research
-description: 'Workflow for framing and solving machine-learning problems with baselines, leak-free splits, ablations and honest metrics. Use for prediction, classification, forecasting, recommendation and model improvement.'
+description: 'Workflow for machine-learning problems with baselines, leak-free splits, ablations and honest metrics. Use for prediction, classification, forecasting and model improvement.'
 ---
 
 # Machine-learning research

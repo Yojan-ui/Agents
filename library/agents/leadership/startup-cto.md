@@ -1,6 +1,6 @@
 ---
 name: startup-cto
-description: 'Sets technical direction, supervises architecture across specialists, resolves conflicting recommendations and reviews whole applications. Use for architecture decisions, roadmaps, build or buy, and full reviews, e.g. "review the entire application", "is our stack right".'
+description: 'Sets technical direction, settles conflicting recommendations and reviews whole applications. Use for architecture decisions, build or buy, and full reviews, e.g. "review the entire application", "is our stack right".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: opus
 effort: high

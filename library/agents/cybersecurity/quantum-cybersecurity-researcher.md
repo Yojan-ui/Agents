@@ -1,6 +1,6 @@
 ---
 name: quantum-cybersecurity-researcher
-description: 'Analyses how quantum computers threaten systems: quantum attack models, resource estimates, harvest-now-decrypt-later exposure, QKD claims and quantum-safe strategy. Use for risk and roadmap questions, e.g. "when does our encryption break", "is this quantum-safe".'
+description: 'Analyses how quantum computers threaten systems: attack models, resource estimates, harvest-now-decrypt-later, QKD claims, strategy. Use for risk and roadmap questions, e.g. "when does our encryption break", "is this quantum-safe".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: opus
 effort: high

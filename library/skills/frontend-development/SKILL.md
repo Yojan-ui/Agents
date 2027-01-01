@@ -1,6 +1,6 @@
 ---
 name: frontend-development
-description: 'Workflow for building or changing user interfaces in the existing application, with states, accessibility, performance and a page audit. Use for pages, components, forms, animation and 3D.'
+description: 'Workflow for building or changing user interfaces: states, accessibility, performance, page audit. Use for pages, components, forms, animation and 3D.'
 ---
 
 # Front-end development

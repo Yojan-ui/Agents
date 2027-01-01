@@ -1,6 +1,6 @@
 ---
 name: data-science-researcher
-description: 'Explores, cleans and analyses data, designs datasets, features, metrics and A/B tests, and explains what the data show. Use for analysis, SQL, dashboards or data quality, e.g. "why did signups drop", "analyse this dataset".'
+description: 'Cleans and analyses data, designs metrics and features, explains what the data show. Use for analysis, SQL, dashboards or data quality, e.g. "why did signups drop", "analyse this dataset".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: sonnet
 effort: medium

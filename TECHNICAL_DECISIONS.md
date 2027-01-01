@@ -7,4 +7,6 @@
 - **No user-scope agent memory.** It is shared by all projects, so it could carry one project's facts into another.
 - **Deny for secrets and other projects, ask for risky actions.** The first has no good exception during normal work. The second often does.
 - **Three separate judges, not one.** Each scores other criteria and sees neither the others' scores nor earlier ones, because scores placed in a model's context pull its own (arXiv:2608.25869). A second round therefore starts new judges.
+- **The video team is five agents behind one Skill.** The Skill lists what each delivers and when to leave it out, so a small request starts one agent and not five.
+- **The main conversation approves media credits.** Agents cannot ask the user, so the VFX artist returns a priced shot list first. The guard asks as well, once per service and again after every tenth generation, because a prompt alone cannot be relied on for money.
 - **Skills are not preloaded into agents.** Agents load one only when the task needs its workflow.

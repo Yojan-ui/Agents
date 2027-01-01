@@ -1,6 +1,6 @@
 ---
 name: ai-model-training-engineer
-description: 'Runs and optimises training: fine-tuning, LoRA and QLoRA, distributed GPU training, datasets, checkpoints and hyperparameters. Use when a model must actually be trained or training is slow or unstable, e.g. "fine-tune on our data", "loss is NaN".'
+description: 'Runs and fixes training: fine-tuning, LoRA, distributed GPU jobs, checkpoints, hyperparameters. Use when a model must be trained or training is slow or unstable, e.g. "fine-tune on our data", "loss is NaN".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: sonnet
 effort: high

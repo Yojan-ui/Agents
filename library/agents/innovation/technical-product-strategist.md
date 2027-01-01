@@ -1,6 +1,6 @@
 ---
 name: technical-product-strategist
-description: 'Turns a technical idea into a scoped, testable product: users, requirements, acceptance criteria, differentiation and commercial viability. Use to shape a prototype or feature before building, e.g. "write the PRD", "is this idea viable".'
+description: 'Turns a technical idea into a scoped, testable product: users, requirements, acceptance criteria, viability. Use to shape a feature or prototype before building, e.g. "write the PRD", "is this idea viable".'
 tools: Read, Edit, Write, Bash, Glob, Grep, Skill, WebSearch, WebFetch
 model: sonnet
 effort: medium
