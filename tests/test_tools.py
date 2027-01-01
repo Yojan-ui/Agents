@@ -188,7 +188,7 @@ class Datasets(Base):
         self.assertEqual(run(check_dataset, self.put("empty.csv", ""))[0], 2)
 
     def test_search(self):
-        """Hugging Face and Zenodo answers have the shape returned on 1 January 2027. The DataCite one follows its documentation."""
+        """Answers have the shape that the services returned on 1 January 2027."""
         answers = {
             "huggingface.co": [{"id": "x/fraud", "tags": ["license:mit", "size_categories:1K<n<10K"], "lastModified": "2024-02-12T19:37:37.000Z", "gated": "auto",
                                 "description": "This dataset was downloaded from https://www.kaggle.com/datasets/a/b and uploaded."}],
@@ -200,6 +200,8 @@ class Datasets(Base):
 
         def get(url, params, headers=None):
             host = url.split("/")[2]
+            if host == "huggingface.co" and "demand" in params["search"]:
+                return []
             if host not in answers:
                 raise OSError("down")
             return answers[host]
@@ -210,6 +212,12 @@ class Datasets(Base):
         for want in ("licence mit", "find the original: https://www.kaggle.com/datasets/a/b", "needs access approval", "may not be real (simulated)", "2 MB",
                      "held by Dryad", "licence cc0-1.0", "NOT SEARCHED datagov (OSError: down)", "3 leads"):
             self.assertIn(want, out)
+        self.assertNotIn("nothing for all", out)
+        self.assertIn("huggingface: nothing for all words, so these are for 'solar power'", run(find_datasets, "solar power demand", "--source", "huggingface")[1])
+        self.assertIn("NOTHING in huggingface", run(find_datasets, "demand", "--source", "huggingface")[1])
+        for text, made in (("supports simulation of traffic", 0), ("simulated trips", 1), ("fake news articles", 0), ("fake transactions", 1), ("AI-generated rows", 1),
+                           ("synthetic aperture radar", 0), ("Synthetic records", 1)):
+            self.assertEqual("may not be real" in str(find_datasets.row("x", "t", "u", "mit", "", "", text)["flags"]), bool(made), text)
         answers.clear()
         self.assertEqual(run(find_datasets, "solar")[0], 2)
 

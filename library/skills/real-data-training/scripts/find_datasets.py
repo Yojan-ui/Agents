@@ -11,13 +11,14 @@ from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-MADE = re.compile(r"synthe\w+|simulat\w+|artificial\w* generat\w+|randomly generated|\bfaker?\b|\bdummy\b|\bmock\b|\btoy\b|augmented|gpt-?\d|llm.generated", re.I)
+MADE = re.compile(r"synthetic(?! apert)\w*|synthes[iy][sz]ed|simulated|(?:artificially|randomly|llm|gpt\S*|ai)[ -]generated|\bfaker\b"
+                  r"|\b(?:simulation|dummy|mock|fake|toy) (?:data\w*|records|rows|values|output|results|transactions|users)", re.I)
 COPY = re.compile(r"(?:downloaded|taken|copied|sourced|scraped|originally|mirror|derived)\b.{0,60}?(https?://[^\s)<>\"']+|kaggle|uci\b)", re.I | re.S)
 
 
 def get(url, params, headers=None):
     req = Request(url + "?" + urlencode(params), headers=dict({"User-Agent": "dataset-search/1.0", "Accept": "application/json"}, **(headers or {})))
-    with urlopen(req, timeout=25) as r:
+    with urlopen(req, timeout=60) as r:  # DataCite can need 20 seconds or more
         return json.load(r)
 
 
@@ -78,10 +79,16 @@ SOURCES = {"huggingface": huggingface, "zenodo": zenodo, "datacite": datacite, "
 
 
 def search(name, q, n):
+    """Results, the words that gave them, and the error. Some catalogues want every word to match, so drop words from the end until two are left."""
+    words = q.split()
     try:
-        return list(SOURCES[name](q, n)), None
+        while True:
+            found = list(SOURCES[name](" ".join(words), n))
+            if found or len(words) <= 2:
+                return found, " ".join(words), None
+            words.pop()
     except Exception as e:  # one catalogue that is down or changed must not hide the others
-        return [], "%s: %s" % (type(e).__name__, str(e)[:120])
+        return [], q, "%s: %s" % (type(e).__name__, str(e)[:120])
 
 
 def main(argv=None):
@@ -97,20 +104,25 @@ def main(argv=None):
     with ThreadPoolExecutor(len(names)) as pool:
         results = list(pool.map(lambda s: search(s, a.query, a.limit), names))
     rows, titles = [], set()
-    for found, _ in results:
+    for found, _, _ in results:
         for r in found:  # DataCite lists most Zenodo records again
             if r["title"].lower() not in titles:
                 titles.add(r["title"].lower())
                 rows.append(r)
-    failed = {n: err for n, (_, err) in zip(names, results) if err}
+    failed = {n: err for n, (_, _, err) in zip(names, results) if err}
     if a.json:
         print(json.dumps({"results": rows, "failed": failed}, indent=1, ensure_ascii=False))
     else:
         for r in rows:
             print("[%s] %s\n  %s\n  licence %s | size %s | updated %s%s" % (r["source"], r["title"], r["url"], r["licence"], r["size"], r["updated"],
                                                                       " | " + "; ".join(r["flags"]) if r["flags"] else ""))
-        for n, err in failed.items():
-            print("NOT SEARCHED %s (%s)" % (n, err))
+        for n, (found, used, err) in zip(names, results):
+            if err:
+                print("NOT SEARCHED %s (%s)" % (n, err))
+            elif not found:
+                print("NOTHING in %s, also for '%s'" % (n, used) if used != a.query else "NOTHING in %s" % n)
+            elif used != a.query:
+                print("%s: nothing for all words, so these are for '%s'" % (n, used))
         print("%d leads. Few or none? Use two or three broader words. Also search Kaggle, UCI, OpenML and the official source on the web." % len(rows))
     return 2 if len(failed) == len(names) else 0
 
