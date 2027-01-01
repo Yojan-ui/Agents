@@ -323,6 +323,9 @@ def validate(a=None, quiet=False):
             m = re.search(r"\*\*%s:\*\* (.+)" % re.escape(s), text)
             if not m or len(m.group(1).split()) < 8:
                 bad("section '%s' missing or too thin" % s)
+        m = re.search(r"\*\*Expert moves:\*\*\n((?:- .+\n)+)", text)
+        if not m or m.group(1).count("\n") < 5:
+            bad("needs at least five expert moves")
         proto = re.findall(r"^@@(\w+)@@$", text, re.M)
         if len(proto) != 1 or not os.path.exists(os.path.join(LIB, "protocols", proto[0] + ".md")):
             bad("needs exactly one known protocol line")
