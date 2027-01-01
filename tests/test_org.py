@@ -357,9 +357,9 @@ class Guard(Base):
         project, server = os.path.join(self.home, "work", "alpha"), "mcp__claude_ai_Higgsfield__"
         ask = ("generate_image_batch generate_3d ads_studio_generate ai_influencer_generate gpu_generate gpu_job_start gpu_rental canvas_run reframe "
                "voice_change soul_train_wizard editing_room_render_timeline deploy_website publish_project tiktok_prepare_publish meta_ads_write "
-               "set_project_credit_limit renew_trial_auto_renewal").split()
+               "set_project_credit_limit renew_trial_auto_renewal delete_project remove_project_assets share_project website_sharing").split()
         free = ("estimate_video_cost ads_studio_quote gpu_job_quote gpu_rental_logs gpu_rental_stop canvas_remove canvas_create create_folder "
-                "get_project_publication tiktok_publish_status tiktok_music_trending show_generations cancel_trial_auto_renewal unpublish_project").split()
+                "get_project_publication tiktok_publish_status tiktok_music_trending show_generations cancel_trial_auto_renewal unpublish_project get_project_sharing workspace_deleted_assets").split()
         self.assertEqual([t for t in ask if self.verdict(server + t, {}, project) != "ask"], [])
         self.assertEqual([t for t in free if self.verdict(server + t, {}, project) != "pass"], [])
         self.assertEqual(self.verdict("mcp__claude-artifacts__publish_files", {}, project), "pass")

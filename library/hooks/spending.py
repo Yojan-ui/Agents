@@ -18,6 +18,7 @@ MEDIA = {"image", "images", "video", "videos", "speech", "music", "audio", "soun
 MADE = {"image", "images", "video", "videos", "speech", "music", "audio", "voice", "avatar"}  # with "create", which also makes empty folders
 ALONE = {"upscale", "outpaint", "inpaint", "reframe", "lipsync", "dub", "dubbing"}
 LARGE = {"batch", "rent", "rental", "train"}  # one call can cost many times a single image
+KEPT = {"project", "projects", "folder", "assets", "elements", "database", "databases", "branch", "account", "workspace", "website"}
 MONEY = {"buy", "purchase", "renew", "subscribe", "checkout"}
 COMMAND = re.compile(r"\b(higgsfield|higgs|hf)\s+generate\s+create\b|@higgsfield/cli\S*\s+generate\s+create\b")
 EVERY = 10  # approved generations before asking again
@@ -39,15 +40,21 @@ def paid(tool, inp):
     if not service or words & FREE or any(inp.get(k) is True for k in ("estimate_only", "get_cost", "dry_run")):
         return None
     if words & ALONE or words & MAKE and words & MEDIA or "create" in words and words & MADE or name in ("export_editing_room", "remove_background"):
-        return service, bool(words & LARGE) and "exec" not in words
+        return service, name == "gpu_job_start" or bool(words & LARGE) and "exec" not in words
     return None
 
 
 def outward(tool):
     """What a connector tool does to the world outside, if that needs the user's approval every time."""
     service, name, words = split(tool)
-    if not service or service == "claude-artifacts" or words & FREE - {"prepare"}:  # new artifacts are private
+    if not service or service == "claude-artifacts":  # new artifacts are private
         return None
+    if words & {"delete", "remove"} and words & KEPT and not words & {"get", "list", "show"}:
+        return "deletes or removes something that may not come back"
+    if words & FREE - {"prepare"}:
+        return None
+    if words & {"share", "sharing"}:
+        return "changes who can see something"
     if words & {"publish", "deploy"} or name == "create_deployment" or "confirm" in words and "publication" in words:
         return "publishes or deploys something"
     if words & MONEY or name.endswith("ads_write") or "limit" in words and words & {"credit", "increase"}:
