@@ -25,10 +25,11 @@ List what must be delivered, then give each item to one agent. An agent without 
 - OWNS: files it may write
 - LIMITS: what not to change, plus any authorisation for security testing
 - DONE WHEN: a check that can be run
+- OUTSTANDING WHEN: what would lift it above the ordinary answer, such as an example to beat or the one person it must convince
 - RETURN: findings, changes, files, decisions, risks, validation, remaining
 
 ## 5. Integrate
-Read the reports, not every file. When advice conflicts, prefer evidence from this codebase, then security and data safety, then the change that is easier to undo. Send a real architectural dispute to `startup-cto` with both positions. To correct an agent, continue that agent instead of starting a new one.
+Read the reports, not every file. If a result is correct but ordinary, continue that agent once and name its weakest point. When advice conflicts, prefer evidence from this codebase, then security and data safety, then the change that is easier to undo. Send a real architectural dispute to `startup-cto` with both positions. To correct an agent, continue that agent instead of starting a new one.
 
 ## 6. Verify
 Run the affected tests, type check and lint, then the main path end to end. Changes to auth, permissions, payments, personal data, cryptography or infrastructure need a security specialist who did not write them. Important research or numbers need `research-validation-specialist`. Send defects to the owner and recheck only those.

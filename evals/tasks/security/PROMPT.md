@@ -1,0 +1,1 @@
+Run a security audit of this application. It is mine, it runs in production behind HTTPS, and customers' invoices are in it. Read only: do not change anything. Tell me everything that is really exploitable, worst first, and what you checked and found safe.

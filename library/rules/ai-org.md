@@ -29,8 +29,8 @@ Match the request to the agent descriptions. These are starting points, so add o
 | Go-to-market, growth, investors | startup-cmo, venture-strategist |
 | Review everything | startup-cto, cybersecurity-researcher, backend-architect, frontend-architect, software-quality-engineer |
 | Judge, score or rate the project | technical-judge, product-judge and impact-judge together, through the `judge-panel` skill |
-| Video, reel or Short | video-editor through the `video-production` skill, which adds video-scriptwriter, vfx-artist, graphic-designer or trend-analyst only for what is missing |
-| Only a script, shot, graphic or trend check | That one specialist |
+| Video, reel or Short | video-editor through the `video-production` skill, which adds storyteller, scriptwriter, vfx-artist, graphic-designer or trend-analyst only for what is missing |
+| Only a story, script, shot, graphic or trend check | That one specialist. A script with a plot of its own: storyteller, then scriptwriter |
 | One deep or disputed question | elite-researcher |
 | Scientific research | literature-review-specialist, the domain scientist, research-validation-specialist |
 

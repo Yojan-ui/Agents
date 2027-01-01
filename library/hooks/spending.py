@@ -9,14 +9,14 @@ import common as c
 
 FREE = {"get", "list", "show", "search", "find", "read", "describe", "explore", "estimate", "quote", "cost", "price", "prices", "status",
         "balance", "cancel", "delete", "stop", "logs", "jobs", "job_display", "wait", "query", "python", "prepare", "preview", "guide", "schema",
-        "download", "count", "check", "instructions"}
+        "download", "count", "check", "instructions", "permission"}
 MAKE = {"generate", "regenerate", "edit", "extend", "animate", "design", "execute", "run", "invoke", "render", "train", "start", "build",
-        "change", "control", "separate", "clone", "rent", "rental", "predictor"}
+        "change", "control", "separate", "clone", "rent", "rental", "predictor", "refine", "sync"}
 MEDIA = {"image", "images", "video", "videos", "speech", "music", "audio", "sound", "voice", "preset", "model", "avatar", "app", "apps", "flow",
          "3d", "gpu", "canvas", "moodboard", "timeline", "influencer", "ads", "soul", "stems", "motion", "background", "illustration", "photo",
-         "clip", "asset", "virality", "thumbnail", "character", "scene"}
+         "clip", "clips", "asset", "virality", "thumbnail", "character", "scene", "voiceover", "media", "subtitle", "film"}
 MADE = {"image", "images", "video", "videos", "speech", "music", "audio", "voice", "avatar"}  # with "create", which also makes empty folders
-ALONE = {"upscale", "outpaint", "inpaint", "reframe", "lipsync", "dub", "dubbing"}
+ALONE = {"upscale", "outpaint", "inpaint", "reframe", "lipsync", "dub", "dubbing", "compose", "graphics"}
 LARGE = {"batch", "rent", "rental", "train"}  # one call can cost many times a single image
 KEPT = {"project", "projects", "folder", "assets", "elements", "database", "databases", "branch", "account", "workspace", "website"}
 MONEY = {"buy", "purchase", "renew", "subscribe", "checkout"}
@@ -53,6 +53,12 @@ def outward(tool):
         return "deletes or removes something that may not come back"
     if words & FREE - {"prepare"}:
         return None
+    if "call" in words and words & {"outbound", "batch"}:
+        return "phones people"
+    if "invite" in words and words & {"member", "members"}:
+        return "invites people to an account"
+    if "comment" in words and words & {"reply", "remove", "delete"} or "update" in words and words & {"video", "thumbnail"}:
+        return "changes something that the public can see"
     if words & {"share", "sharing"}:
         return "changes who can see something"
     if words & {"publish", "deploy"} or name == "create_deployment" or "confirm" in words and "publication" in words:

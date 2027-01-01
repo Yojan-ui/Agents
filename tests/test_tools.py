@@ -2,9 +2,9 @@
 import contextlib, io, json, os, random, shutil, subprocess, sys, tempfile, unittest, urllib.error, zipfile
 from datetime import datetime, timezone
 SKILLS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "library", "skills")
-for skill in ("frontend-development", "security-audit", "financial-modelling", "quant-backtesting", "real-data-training", "video-production"):
+for skill in ("frontend-development", "security-audit", "financial-modelling", "quant-backtesting", "real-data-training", "video-production", "ml-research", "research-mode"):
     sys.path.insert(0, os.path.join(SKILLS, skill, "scripts"))
-import check_dataset, find_datasets, page_audit, qstats, sec_sweep, trends, video_check, xlsx_audit
+import baselines, check_citations, check_dataset, find_datasets, page_audit, page_look, power, qstats, script_check, sec_sweep, trends, video_check, xlsx_audit
 
 
 def run(mod, *args):
@@ -301,6 +301,150 @@ class Video(Base):
         code, out = run(video_check, self.put("text.mp4", "hello"))
         self.assertEqual(code, 1)
         self.assertIn("PROBLEM", out)
+
+
+class Baselines(Base):
+    def table(self, head, rows):
+        return self.put("t.csv", "\n".join([head] + [",".join(str(x) for x in r) for r in rows]) + "\n")
+
+    def days(self, n, level, noise=2):
+        r, day = random.Random(3), datetime(2024, 1, 1)
+        from datetime import timedelta
+        return [((day + timedelta(days=i)).date(), round(level(i) * (1.5 if (day + timedelta(days=i)).weekday() > 4 else 1) + r.gauss(0, noise), 2)) for i in range(n)]
+
+    def test_forecast_never_uses_what_is_not_known_yet(self):
+        # one spike of 100,000 may be missed once. Used too early it would be right, used at all it would be wrong a second time
+        flat = [(d, 100) for d, _ in self.days(200, lambda i: 0)]
+        flat[170] = (flat[170][0], 100100)
+        code, out = run(baselines, self.table("date,y", flat), "--target", "y", "--time", "date", "--horizon", 30, "--test-from", str(flat[165][0]))
+        last = next(l for l in out.splitlines() if l.startswith("last known value")).split()
+        self.assertAlmostEqual(float(last[3]), 100000 / 35, delta=1)
+
+    def test_shape_times_level_wins_when_the_level_moves(self):
+        rows = self.days(500, lambda i: 100 if i < 300 else 220, noise=25)
+        code, out = run(baselines, self.table("date,y", rows), "--target", "y", "--time", "date", "--horizon", 7)
+        self.assertIn("(usual shape (weekday) x recent level)", out)
+
+    def test_repeated_times_need_a_series(self):
+        rows = [(d, s, y) for d, y in self.days(60, lambda i: 50) for s in "ab"]
+        path = self.table("date,shop,y", rows)
+        with self.assertRaises(SystemExit) as e:
+            run(baselines, path, "--target", "y", "--time", "date", "--horizon", 7)
+        self.assertIn("--series", str(e.exception))
+        self.assertIn("2 series", run(baselines, path, "--target", "y", "--time", "date", "--horizon", 7, "--series", "shop")[1])
+
+    def test_answer_in_disguise_is_named(self):
+        r = random.Random(1)
+        rows = [(r.randint(18, 70), "closed" if y else "open", "yes" if y else "no") for y in (r.random() < .2 for _ in range(600))]
+        out = run(baselines, self.table("age,status,left", rows), "--target", "left")[1]
+        self.assertIn("SUSPECT: status", out)
+        self.assertNotIn("_y", out)
+
+
+class Power(Base):
+    def test_known_sizes(self):
+        # textbook: 5% to 10% needs about 435 per group, half a standard deviation about 63
+        self.assertRegex(run(power, "rate", "--base", 0.05, "--change", 0.05)[1], r": 43\d per group")
+        self.assertIn(": 63 per group", run(power, "mean", "--sd", 1, "--change", 0.5)[1])
+        self.assertIn(": 63 per group", run(power, "mean", "--sd", 1, "--change", 0.5, "--cluster", 1, "--icc", 0.3)[1])
+
+    def test_seeds(self):
+        out = run(power, "seeds", "--scores", "1,2,3", "--vs", "11,12,13")[1]
+        self.assertIn("p = 0.100 (the smallest possible with 3 and 3 seeds is 0.100)", out)
+
+
+class Citations(Base):
+    def setUp(self):
+        super().setUp()
+        cross = {"10.1000/real.1": {"title": ["Heat in Small Rooms"], "author": [{"family": "Okafor"}], "published": {"date-parts": [[2019]]}},
+                 "10.1000/gone.2": {"title": ["A Cure for Everything"], "author": [{"family": "Lin"}], "published": {"date-parts": [[2012]]}, "updated-by": [{"type": "retraction"}]}}
+
+        def get(url):
+            if "crossref" in url:
+                m = cross.get(url.split("/works/")[1])
+                return json.dumps({"message": m}) if m else None
+            if "arxiv" in url:
+                return "<feed><entry><title>Attention Is All You Need</title><name>Ashish Vaswani</name><published>2017-06-12</published></entry></feed>" if "1706.03762" in url else "<feed></feed>"
+            if "openalex" in url:
+                raise urllib.error.URLError("offline")
+            return None
+        was, check_citations.get = check_citations.get, get
+        self.addCleanup(setattr, check_citations, "get", was)
+
+    def test_every_kind_of_fault(self):
+        bib = self.put("r.bib", """@article{ok, title={Heat in {S}mall Rooms}, author={Okafor, Ada and Li, Bo}, year={2019}, doi={10.1000/real.1}}
+@article{wrong, title={Cold in Large Halls}, author={Ada Okafor}, year={2014}, doi={https://doi.org/10.1000/real.1}}
+@article{fake, title={Nothing}, author={Smith, J}, year=2021, doi={10.1000/none}}
+@article{gone, title={A Cure for Everything}, author={Lin, W}, year={2012}, doi="10.1000/gone.2"}
+@book{old, title={A Book without Number}, author={Poe, E}, year={1990}}
+""")
+        code, out = run(check_citations, bib)
+        self.assertEqual(code, 1)
+        for want in ("the entry is titled 'Cold in Large Halls'", "the entry says 2014", "NOT FOUND    fake 10.1000/none", "RETRACTED    gone", "NOT CHECKED  old"):
+            self.assertIn(want, out)
+        self.assertNotIn("names", out)
+
+    def test_plain_text(self):
+        good = self.put("a.md", "As [Attention is all you need](https://arxiv.org/pdf/1706.03762v5) showed in 2017, and (https://doi.org/10.1000/real.1).\n")
+        self.assertEqual(run(check_citations, good)[0], 0)
+        bad = self.put("b.md", "See [A survey of pruning methods](https://arxiv.org/abs/1706.03762) (2023).\n")
+        code, out = run(check_citations, bad)
+        self.assertEqual(code, 1)
+        self.assertIn("2023", out)
+
+
+class Script(Base):
+    def test_clock_and_habits(self):
+        p = self.put("s.md", """# Reel
+| Time | Picture | Spoken words | Sound |
+|---|---|---|---|
+| 0:00-0:03 | face | Hey guys, welcome back to my channel where today we are going to dive into something huge | beat |
+| 0:03-0:08 | desk | In 2019 Mira sold her bike. | - |
+""")
+        out = run(script_check, p, "--seconds", 8)[1]
+        for want in ("line 4: 17 words in 3 seconds, room for 7", "greeting", "stock phrase 'dive into'", "23 words in the spoken column"):
+            self.assertIn(want, out)
+        self.assertNotIn("line 5", out)
+
+    def test_good_script_is_quiet(self):
+        p = self.put("g.md", """## Scene
+I earned ninety thousand a month and borrowed two hundred for the bus. [pause]
+Rent took forty. My brother took twenty, and he never asked. The card took the rest.
+Then the bank called. Not about money. A woman named Farah wanted to know why I ate at 3 a.m., nine nights running, at the same station kiosk.
+I had no answer, so I lied. She laughed.
+"Sir," she said, "I live there too."
+""")
+        self.assertIn("no habits found", run(script_check, p, "--seconds", 40)[1])
+
+    def test_story_habits(self):
+        p = self.put("t.md", "Elara felt sad. She saw the sea. She heard the gulls. She noticed a boat. She knew it was time. He was happy to see her. They walked on. In that moment she realised that home was never a place.")
+        out = run(script_check, p, "--story")[1]
+        self.assertIn("filters between reader and event", out)
+        self.assertIn("explains its own meaning", out)
+
+
+@unittest.skipUnless(page_look.browser(), "no browser on this computer")
+class Look(Base):
+    def test_faults_and_pictures(self):
+        p = self.put("bad.html", """<html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0"><h1 style="color:#aaa">Pale</h1><div style="width:900px">wide box</div><input placeholder="Email">
+<a href="#" style="outline:none;display:block;width:90px;height:40px">No focus</a><img src="missing.png"><script>nope()</script></body></html>""")
+        out_dir = os.path.join(self.d, "shots")
+        code, out = run(page_look, p, "--out", out_dir, "--wait", 0.2)
+        self.assertEqual(code, 1)
+        for want in ("scrolls sideways", "contrast too low on 1 texts: 2.32:1", "a placeholder is not a label", "no visible keyboard focus: a", "nope is not defined", "no lang", "404 for"):
+            self.assertIn(want, out)
+        self.assertTrue({"360.png", "1440.png"} <= set(os.listdir(out_dir)))
+
+    def test_good_page(self):
+        p = self.put("good.html", """<!doctype html><html lang="en"><head><title>Good</title><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body><h1>Good page</h1><label>Email <input style="height:30px"></label> <button style="height:40px">Send it</button><p>Read <a href="#a">the notes</a> before you begin, please.</p></body></html>""")
+        code, out = run(page_look, p, "--out", self.d, "--wait", 0.2)
+        self.assertEqual((code, "ERROR" in out), (0, False), out)
+        code, out = run(page_look, p, "--out", self.d, "--size", "1280x720", "--wait", 0.2)
+        self.assertEqual(code, 0)
+        with open(os.path.join(self.d, "1280x720.png"), "rb") as f:
+            head = f.read(24)
+        self.assertEqual((int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")), (2560, 1440))
 
 
 if __name__ == "__main__":

@@ -61,7 +61,7 @@ class Install(Base):
     def test_library_is_valid(self):
         code, out = self.org("validate")
         self.assertEqual(code, 0, out)
-        self.assertIn("48 agents, 20 skills", out)
+        self.assertIn("49 agents, 20 skills", out)
 
     def test_existing_setup_survives(self):
         mine = {"model": "opus", "permissions": {"deny": ["Read(x)"]}, "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "say done"}]}]}}
@@ -363,6 +363,10 @@ class Guard(Base):
         self.assertEqual([t for t in ask if self.verdict(server + t, {}, project) != "ask"], [])
         self.assertEqual([t for t in free if self.verdict(server + t, {}, project) != "pass"], [])
         self.assertEqual(self.verdict("mcp__claude-artifacts__publish_files", {}, project), "pass")
+        ask = "vidiq_voiceover_generate vidiq_generate_clips vidiq_edit_media vidiq_compose vidiq_reply_to_comment vidiq_update_video vidiq_youtube_comment_remove agents_outbound_call agents_submit_batch_call".split()
+        free = "vidiq_outliers vidiq_video_transcript vidiq_voiceover_list_voices vidiq_comment_reply_permission vidiq_script_film_get agents_list_batch_calls add_project_asset_comment update_page".split()
+        self.assertEqual([t for t in ask if self.verdict("mcp__s%d__%s" % (ask.index(t), t), {}, project) != "ask"], [])
+        self.assertEqual([t for t in free if self.verdict("mcp__s__" + t, {}, project) != "pass"], [])
         # one approval must not cover calls that cost many times more, or that publish
         for tool in ("generate_video", "generate_video_batch", "publish_website"):
             self.hook("quality_gate.py", {"tool_name": server + tool, "tool_input": {}, "hook_event_name": "PostToolUse"}, project)
