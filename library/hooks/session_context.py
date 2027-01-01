@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""SessionStart: print a short summary of the current project and remember its folder, so other projects can be kept apart."""
+"""SessionStart: print a short summary of the current project and remember its folder, so other projects can be kept apart.
+DirectoryAdded, and PostToolUse of the desktop app's folder tools: open a project that the user added to this session, to this session only.
+"""
 import os
 import subprocess
 import sys
@@ -21,10 +23,20 @@ def git(root, *args):
         return ""
 
 
+def add_folder(data):
+    folder = data.get("directory") or (data.get("tool_input") or {}).get("path")
+    folder = folder and os.path.realpath(os.path.expanduser(str(folder)))
+    if folder and c.project_root(folder):  # a folder that only holds projects, such as ~/work, opens none of them
+        path = c.state_file(data.get("session_id"), ".added")
+        c.write_json(path, sorted(set(c.read_json(path, [])) | {folder}))
+
+
 def main():
     data = c.hook_input()
-    start = os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or os.getcwd()
-    root = c.project_root(start)
+    if data.get("hook_event_name") in ("DirectoryAdded", "PostToolUse"):
+        return add_folder(data)
+    roots = c.session_roots(data)
+    root = roots[0] if roots else None
     if os.path.isdir(c.STATE):
         for f in os.listdir(c.STATE):
             p = os.path.join(c.STATE, f)
@@ -37,7 +49,7 @@ def main():
         return
     reg = c.read_json(c.REGISTRY, {})
     reg = {k: v for k, v in reg.items() if os.path.isdir(k)} if isinstance(reg, dict) else {}
-    for r in c.own_roots(start):
+    for r in roots:
         reg[r] = time.strftime("%Y-%m-%d")
     c.write_json(c.REGISTRY, reg)
     start_gate(data.get("session_id"), root)
@@ -45,8 +57,10 @@ def main():
     info = detect(root)
     branch = git(root, "rev-parse", "--abbrev-ref", "HEAD")
     dirty = len([x for x in git(root, "status", "--porcelain").splitlines() if x])
-    out = ["Project: %s (%s)%s" % (os.path.basename(root), root,
+    out = ["Project: %s (%s)%s" % (os.path.basename(roots[-1]), root,
                                   ", branch %s, %d uncommitted files" % (branch, dirty) if branch else "")]
+    if len(roots) > 1:
+        out.append("This is a git worktree of %s. Change files here, not there." % roots[-1])
     if info["stack"]:
         out.append("Stack: " + ", ".join(info["stack"][:14]))
     if info["commands"]:
@@ -58,11 +72,9 @@ def main():
         out.append("Context files (read when relevant): " + ", ".join(have))
     else:
         out.append("No project context files yet. The project-setup skill creates them.")
-    agents = os.path.join(root, ".claude", "agents")
-    if os.path.isdir(agents):
-        names = sorted(f[:-3] for _, _, fs in os.walk(agents) for f in fs if f.endswith(".md"))
-        if names:
-            out.append("Project agents (these replace global agents of the same name): " + ", ".join(names))
+    names = sorted({f[:-3] for r in roots for _, _, fs in os.walk(os.path.join(r, ".claude", "agents")) for f in fs if f.endswith(".md")})
+    if names:
+        out.append("Project agents (these replace global agents of the same name): " + ", ".join(names))
     c.emit("SessionStart", additionalContext="\n".join(out))
 
 

@@ -10,6 +10,7 @@ ORG = os.path.join(CLAUDE, "ai-org")
 REGISTRY = os.path.join(ORG, "projects.json")
 CONFIG = os.path.join(ORG, "config.json")
 STATE = os.path.join(ORG, "state")
+SHELLS = ("Bash", "Monitor", "mcp__terminal__run_in_terminal")  # tools that run the shell command in their "command" field
 MANIFESTS = ("package.json", "pyproject.toml", "requirements.txt", "go.mod", "Cargo.toml", "pom.xml",
              "build.gradle", "build.gradle.kts", "Gemfile", "composer.json", "pubspec.yaml", "Package.swift", "CLAUDE.md")
 
@@ -80,3 +81,17 @@ def own_roots(start):
     except OSError:
         pass
     return roots
+
+
+def session_roots(data):
+    """The folder this session works in, then the main checkout if that folder is a git worktree.
+
+    For a worktree session, the desktop app points CLAUDE_PROJECT_DIR at the main checkout and only cwd names the worktree.
+    """
+    start = own_roots(os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or os.getcwd())
+    here = own_roots(data["cwd"]) if data.get("cwd") else []
+    return here + [r for r in start if r not in here] if set(here) & set(start) else start
+
+
+def state_file(session, suffix):
+    return os.path.join(STATE, re.sub(r"[^\w-]", "", str(session or "none"))[:80] + suffix)

@@ -19,6 +19,19 @@ Then start a new Claude Code session. Your existing agents, Skills, `CLAUDE.md` 
 
 If you installed the earlier `expert-team` plugin, remove it so its agents do not overlap: `claude plugin uninstall expert-team@expert-team`.
 
+## Where it works
+
+One install covers every project on the computer.
+
+| Where you open Claude | Works | Note |
+|---|---|---|
+| Claude Code in a terminal | Yes | Run `claude` in the project folder |
+| Claude desktop app, **Code** tab | Yes | Open the project folder and run it on your computer (Local), not as a cloud session |
+| Cloud sessions, including claude.ai/code | No | They do not read `~/.claude` from your computer |
+| Chat and Cowork in the desktop app | No | They take Skills and plugins from your claude.ai account, not from `~/.claude` |
+
+After an update, start a new session in each place. To work on two projects in one session, add the second folder (`/add-dir`, or **Add folder** in the desktop app). It opens for that session only.
+
 ## Set up an application
 
 Open Claude Code in the application and say "set up this project", or run:
@@ -48,7 +61,7 @@ You can still name an agent (`@agent-startup-cto`) or run a Skill (`/security-au
 | Hook | Effect |
 |---|---|
 | Session summary | Tells Claude the repository, stack, commands and context files at the start |
-| Guard | Blocks reading or writing `.env` and key files, live credentials in code, and other projects' folders. Asks before deleting, pushing, publishing, deploying, or changing infrastructure, databases or global files |
+| Guard | Blocks reading, writing or uploading `.env` and key files, live credentials in code, and other projects' folders. Covers the desktop app's terminal and tools from other servers. Asks before deleting, pushing, publishing, deploying, or changing infrastructure, databases or global files |
 | Scope guard | Keeps review agents read-only and strategy agents to documents |
 | Quality gate | If 3 or more code files or a security-sensitive file changed and nothing was tested, asks Claude once to test or say why not. If sign-in, payment or similar files or pages changed, also asks for a review by a security specialist who did not write the change |
 
@@ -56,7 +69,6 @@ You can still name an agent (`@agent-startup-cto`) or run a Skill (`/security-au
 
 - Routing is Claude's judgement guided by rules and descriptions. It can miss, and it has been tried live on one small sample application only. The hooks are enforced by code.
 - The guard reads commands as text. It prevents mistakes, but it is not a sandbox: a program Claude writes and runs could still open another folder. For hard isolation use Claude Code's sandbox or a separate user account.
-- Cloud sessions do not read `~/.claude` from your computer.
 - Expertise comes from the model plus these methods. Have important legal, financial, medical or cryptographic work checked by a qualified person.
 
 See [MAINTAINING.md](MAINTAINING.md) for updates and overrides.

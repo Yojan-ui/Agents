@@ -30,7 +30,7 @@ READ_ONLY = {"cybersecurity-researcher", "research-validation-specialist"}
 
 
 def log_path(session):
-    return os.path.join(c.STATE, re.sub(r"[^\w-]", "", session or "none")[:80] + ".log")
+    return c.state_file(session, ".log")
 
 
 def append(session, kind, value="-", agent="-"):
@@ -73,7 +73,7 @@ def git(root, *args):
 
 
 def seen_path(session):
-    return log_path(session)[:-4] + ".seen"
+    return c.state_file(session, ".seen")
 
 
 def start(session, root):
@@ -124,7 +124,7 @@ def record(data):
         if seen and os.path.exists(path):  # so the next shell command does not report it again
             seen["files"][key(path)] = os.stat(path).st_mtime
             c.write_json(seen_path(s), seen)
-    elif tool == "Bash":
+    elif tool in c.SHELLS:
         command, root = str(inp.get("command", "")), c.project_root(data.get("cwd"))
         if root and blocked(command):  # None means that it can only inspect or test
             for path in shell_changes(s, root, command):

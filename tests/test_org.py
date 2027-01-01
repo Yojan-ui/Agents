@@ -1,6 +1,7 @@
 """Installer, hooks and project setup, each run in a throwaway home folder. Run: python3 -m unittest discover -s tests"""
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -211,6 +212,77 @@ class Guard(Base):
         self.assertEqual(self.verdict("Bash", {"command": "find ~/work -maxdepth 1"}, self.home), "pass")
         self.assertEqual(self.verdict("Bash", {"command": "grep -r plan ~/work"}, self.home), "deny")
         self.assertEqual([read(self.b + "/plan.md"), read(self.a + "/src/x.py"), read(self.b + "/plan.md")], ["pass", "deny", "pass"])
+
+    def worktree(self, path, main):
+        """A git worktree as git lays it out: a .git file that points into the main checkout."""
+        os.makedirs(path)
+        self.put(os.path.join(path, ".git"), "gitdir: %s/.git/worktrees/%s\n" % (main, os.path.basename(path)))
+        return path
+
+    def test_desktop_app_worktree(self):
+        """The desktop app keeps CLAUDE_PROJECT_DIR on the main checkout and names the worktree only in cwd."""
+        for tree in (self.worktree(self.a + "/.claude/worktrees/calm-fox", self.a), self.worktree(self.home + "/trees/calm-fox", self.a)):
+            self.put(tree + "/PROJECT_CONTEXT.md", "")
+            self.hook("session_context.py", {}, tree)  # an earlier terminal session registered it as a project
+            out = self.hook("session_context.py", {"cwd": tree, "hook_event_name": "SessionStart"}, self.a)
+            text = out["hookSpecificOutput"]["additionalContext"]
+            self.assertIn("Project: alpha (%s)" % tree, text)
+            self.assertIn("worktree of %s" % self.a, text)
+            self.assertIn("PROJECT_CONTEXT.md", text)
+
+            def read(path):
+                return self.hook("guard.py", {"cwd": tree, "tool_name": "Read", "tool_input": {"file_path": path}}, self.a)
+            self.assertEqual([read(tree + "/x.py"), read(self.a + "/src/x.py")], [{}, {}])
+            self.assertIn("beta", str(read(self.b + "/plan.md")))
+        other = self.hook("guard.py", {"cwd": self.b, "tool_name": "Read", "tool_input": {"file_path": "plan.md"}}, self.a)
+        self.assertIn("beta", str(other), "a folder of another project does not become this session's own")
+
+    def test_folder_added_by_the_user_opens_for_that_session_only(self):
+        def add(folder):
+            self.hook("session_context.py", {"hook_event_name": "DirectoryAdded", "directory": folder, "source": "slash_command"}, self.a)
+
+        def read(path, session="s1"):
+            out = self.hook("guard.py", {"session_id": session, "tool_name": "Read", "tool_input": {"file_path": path}}, self.a)
+            return out.get("hookSpecificOutput", {}).get("permissionDecision", "pass")
+        add(self.home + "/work")
+        self.assertEqual(read(self.b + "/plan.md"), "deny", "a folder of projects opens none of them")
+        add(self.b)
+        self.put("work/beta/.env", "KEY=v")
+        self.assertEqual([read(self.b + "/plan.md"), read(self.b + "/.env"), read(self.b + "/plan.md", "s2")], ["pass", "deny", "deny"])
+        self.put("work/beta/org.py", "")
+        self.hook("session_context.py", {}, self.repo("gamma"))
+        self.assertEqual(self.bash("python3 ../beta/org.py unshare ../gamma"), "deny", "an added folder's own script is not trusted")
+
+    def test_other_tools_that_run_commands_or_take_files(self):
+        """Monitor, and the tools that the desktop app and other servers add."""
+        plan, env = self.b + "/plan.md", self.a + "/.env"
+        term, files, folder = "mcp__terminal__run_in_terminal", "mcp__claude-artifacts__publish_files", "mcp__ccd_directory__request_directory"
+        for want, tool, inp in (
+                ("deny", "Monitor", {"command": "tail -f ../beta/plan.md"}), ("deny", term, {"command": "cat .env"}), ("deny", term, {"command": "ls", "cwd": self.b}),
+                ("deny", term, {"command": "cat beta/plan.md", "cwd": self.home + "/work"}), ("ask", term, {"command": "git push"}),
+                ("ask", "Monitor", {"command": "rm -rf src"}), ("pass", term, {"command": "npm test", "cwd": self.a, "tab_id": "1"}), ("pass", "Monitor", {"command": "tail -f x.log"}),
+                ("deny", files, {"files": [{"as": "index.html", "path": self.a + "/src/x.py"}, {"as": "p", "path": plan}]}),
+                ("deny", "mcp__Claude_Browser__file_upload", {"paths": [env]}), ("deny", "SendUserFile", {"files": [plan]}), ("deny", "mcp__fs__read", {"filePath": plan}),
+                ("pass", files, {"files": [{"as": "index.html", "path": self.a + "/src/x.py"}]}), ("pass", "mcp__x__write", {"path": "/remote/.env"}),
+                ("pass", "mcp__x__note", {"text": plan}), ("pass", "mcp__ccd_host__open_in_editor", {"path": env}),
+                ("ask", folder, {"path": self.b}), ("pass", folder, {"path": self.a}), ("ask", "mcp__ccd_session__start_session", {"prompt": "x", "cwd": self.b}),
+                ("ask", "mcp__ccd_host__clean_up_worktrees", {"older_than_days": 1})):
+            self.assertEqual(self.verdict(tool, inp, self.a), want, (tool, inp))
+        self.hook("session_context.py", {"hook_event_name": "PostToolUse", "tool_name": folder, "tool_input": {"path": self.b}}, self.a)
+        self.assertEqual(self.verdict("Read", {"file_path": plan}, self.a), "pass", "the user approved the folder")
+
+    def test_hooks_are_registered_for_those_tools(self):
+        """A matcher of plain names and | is compared exactly. Any other matcher is a regular expression that may match anywhere."""
+        hooks = json.loads(self.get(".claude/settings.json"))["hooks"]
+
+        def runs(event, tool):
+            return sorted(h["command"].split("/")[-1].strip('"') for g in hooks[event] for h in g["hooks"]
+                          if (tool in g["matcher"].split("|") if re.fullmatch(r"[\w|]+", g["matcher"]) else re.search(g["matcher"], tool)))
+        for tool in ("Bash", "Monitor", "Read", "SendUserFile", "mcp__terminal__run_in_terminal", "mcp__claude-artifacts__publish_files"):
+            self.assertEqual(runs("PreToolUse", tool), ["guard.py"], tool)
+        self.assertEqual(runs("PreToolUse", "WebSearch"), [])
+        self.assertEqual(runs("PostToolUse", "mcp__terminal__run_in_terminal"), ["quality_gate.py"])
+        self.assertEqual(runs("PostToolUse", "mcp__ccd_directory__request_directory"), ["session_context.py"])
 
     def test_sharing_opens_a_folder(self):
         tool = "python3 ~/.claude/ai-org/org.py "

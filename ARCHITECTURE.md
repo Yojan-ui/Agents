@@ -17,4 +17,4 @@ templates ─── org.py init ─> <application>/CLAUDE.md, context files, .cl
 
 **Collaboration.** The main conversation is the orchestrator. It briefs specialists, who cannot start agents of their own and who return seven fixed items. Independent work runs in parallel, each file has one owner, `startup-cto` settles disputes, and a specialist who did not write a sensitive change reviews it.
 
-**Enforced by code:** `guard.py` (secrets, other projects, risky commands), `scope_guard.py` (read-only and documents-only agents), `quality_gate.py` (untested changes), `session_context.py` with `detect.py` (stack summary).
+**Enforced by code:** `guard.py` (secrets, other projects, risky commands), `scope_guard.py` (read-only and documents-only agents), `quality_gate.py` (untested changes), `session_context.py` with `detect.py` (stack summary, folders added to a session). For tools it has no rule for, such as those of MCP servers, the guard checks the absolute paths in its path and file fields.

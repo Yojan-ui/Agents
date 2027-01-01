@@ -43,6 +43,11 @@ APPROVE = [(re.compile(p), why) for p, why in [
     (r"^python3? .*org\.py (share|uninstall)", "changes how the global organisation protects your projects"),
 ]]
 
+PATH_KEY = re.compile(r"(path|file|folder|directory|cwd)s?$", re.I)
+CONNECTS = re.compile(r"__(request_directory|change_directory|register_repo_root|start_session)$")  # the user may want these across projects
+SHOWS = re.compile(r"^mcp__ccd_(view|host)__")  # desktop app tools that only open a file for the user
+DISCARDS = re.compile(r"^mcp__ccd_host__(clean_up_worktrees|discard_kept_worktree)$")
+
 
 def secret_file(path):
     name = os.path.basename(path.rstrip("/"))
@@ -81,9 +86,10 @@ class Isolation:
 
     def __init__(self, data):
         start = os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or os.getcwd()
-        self.memo = os.path.join(c.STATE, re.sub(r"[^\w-]", "", str(data.get("session_id") or "none"))[:80] + ".root")
-        self.own = c.own_roots(start) or c.read_json(self.memo, [])
+        self.memo = c.state_file(data.get("session_id"), ".root")
+        self.own = c.session_roots(data) or c.read_json(self.memo, [])
         self.shared = [os.path.realpath(p) for p in c.read_json(c.CONFIG, {}).get("shared", [])]
+        self.added = c.read_json(c.state_file(data.get("session_id"), ".added"), [])
         self.history = os.path.join(c.CLAUDE, "projects")
         self.slugs = {re.sub(r"[^A-Za-z0-9]", "-", p) for p in self.own + [os.path.realpath(start), start]}
         if data.get("transcript_path"):
@@ -92,11 +98,11 @@ class Isolation:
 
     def others(self):
         self.foreign = [r for r in c.read_json(c.REGISTRY, {})
-                        if not any(c.inside(o, r) or c.inside(r, o) for o in self.own) and not any(c.inside(r, s) for s in self.shared)]
+                        if not any(c.inside(o, r) or c.inside(r, o) for o in self.own) and not any(c.inside(r, s) for s in self.shared + self.added)]
 
     def adopt(self, path):
         root = c.project_root(path if os.path.isdir(path) else os.path.dirname(path))
-        if root and not c.inside(root, c.CLAUDE) and not any(c.inside(root, s) for s in self.shared):
+        if root and not c.inside(root, c.CLAUDE) and not any(c.inside(root, s) for s in self.shared + self.added):
             self.own = c.own_roots(root)
             c.write_json(self.memo, self.own)
             reg = c.read_json(c.REGISTRY, {})
@@ -138,8 +144,35 @@ def sharing(words, here, iso):
     return resolve(words[3], here) if os.path.basename(script) == "org.py" and os.path.dirname(script) in trusted else None
 
 
+def given_paths(value, key=""):
+    """Absolute local paths in the input of a tool whose fields are not known here, such as an upload from another server."""
+    if isinstance(value, (dict, list)):
+        for k, v in value.items() if isinstance(value, dict) else ((key, v) for v in value):
+            yield from given_paths(v, k)
+    elif isinstance(value, str) and PATH_KEY.search(key) and value.startswith(("/", "~")) and len(value) < 1000 and "\n" not in value:
+        yield value
+
+
+def check_other(tool, inp, cwd, iso):
+    if DISCARDS.search(tool):
+        return "ask", "This deletes working copies of a project, which may hold uncommitted work. It needs your approval."
+    if SHOWS.search(tool):
+        return None
+    for p in given_paths(inp):
+        path = resolve(p, cwd)
+        why = iso.problem(path)
+        if why and CONNECTS.search(tool):
+            return "ask", why + ". Approve only if you want it connected to this session."
+        if why:
+            return "deny", why + SHARE_HINT
+        if secret_file(path) and os.path.exists(path):
+            return "deny", "%s holds secrets." % os.path.basename(path) + SECRET_HINT
+    return None
+
+
 def check_bash(cmd, cwd, iso):
     ask, here = None, cwd
+    outside = bool(iso.own) and not any(c.inside(cwd, r) for r in iso.own)
     for words, redirs, piped in segments(cmd):
         if not words and not redirs:
             continue
@@ -174,7 +207,7 @@ def check_bash(cmd, cwd, iso):
             for part in {w, w.split("=", 1)[-1]}:
                 if not part or "://" in part or len(part) > 500 or "\n" in part:
                     continue
-                pathlike = part.startswith(("/", "~", "$HOME", "${HOME}", "..")) or "/.." in part or here != cwd
+                pathlike = part.startswith(("/", "~", "$HOME", "${HOME}", "..")) or "/.." in part or here != cwd or outside
                 glob = re.search(r"[*?\[{]", part)
                 if (pathlike or (reads_all and part == ".")) and not (glob and matches_nothing(part, here)):
                     base = part
@@ -223,8 +256,15 @@ def check(data):
     tool, inp = data.get("tool_name", ""), data.get("tool_input") or {}
     cwd = os.path.realpath(data.get("cwd") or os.getcwd())
     iso = Isolation(data)
-    if tool == "Bash":
+    if tool in c.SHELLS:
+        if inp.get("cwd"):
+            cwd = resolve(str(inp["cwd"]), cwd)
+            why = iso.problem(cwd)
+            if why:
+                return "deny", why + SHARE_HINT
         return check_bash(str(inp.get("command", "")), cwd, iso)
+    if tool.startswith("mcp__") or tool == "SendUserFile":
+        return check_other(tool, inp, cwd, iso)
     path = inp.get("file_path") or inp.get("notebook_path") or inp.get("path")
     if path:
         why = iso.problem(resolve(str(path), cwd), recursive=tool in ("Grep", "Glob"))
