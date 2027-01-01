@@ -1,6 +1,6 @@
 # AI engineering organisation for Claude Code
 
-48 specialist agents, 20 Skills, automatic routing and safety hooks. Installed once in `~/.claude`, used by every application. Each application keeps its own facts in its own repository.
+49 specialist agents, 20 Skills, automatic routing and safety hooks. Installed once in `~/.claude`, used by every application. Each application keeps its own facts in its own repository.
 
 You talk to Claude normally. The main conversation is the orchestrator: it picks the specialists, runs them in parallel or in order, combines their work and checks it.
 
@@ -54,12 +54,27 @@ This creates `CLAUDE.md` with routing for that application, six context files an
 | Find real datasets and train the model on them | real-data-specialist, then an independent check of the result |
 | Judge my project and improve it | technical-judge, product-judge and impact-judge in parallel, then the specialists who fix the weakest points |
 | Research this question deeply | elite-researcher |
+| Write a script for a 10-minute video about our factory | scriptwriter |
+| Turn what happened to our first customer into a story | storyteller, then the scriptwriter if it becomes a video or a talk |
 | Make a reel about our product | video-editor, plus a scriptwriter, VFX artist, graphic designer or trend analyst only for the parts that are missing |
 | What is trending for food reels in India | trend-analyst alone |
 | Review the entire application | startup-cto plus security, back-end, front-end and quality reviewers |
 | Improve our go-to-market strategy | startup-cmo, venture-strategist |
 
 You can still name an agent (`@agent-startup-cto`) or run a Skill (`/security-audit`).
+
+## Tools the agents check themselves with
+
+Standard Python, nothing to install. Claude runs them, and you can too. They are in `~/.claude/skills/<skill>/scripts/`.
+
+| Script | What it does |
+|---|---|
+| `page_look.py` (frontend-development) | Opens a page in Chrome, Edge, Brave or Chromium at phone and laptop size, takes pictures and measures contrast, sideways scroll, labels and layout shift |
+| `baselines.py` (ml-research) | The simple results a prediction model must beat |
+| `check_citations.py` (research-mode) | Looks up every DOI and arXiv number in a text and compares title, author and year |
+| `power.py` (research-mode) | How many people or rows an experiment needs |
+| `script_check.py` (video-production) | Length, hook, long sentences and worn phrases in a script |
+| `sec_sweep.py` (security-audit) | Cheap leads for a security review |
 
 ## Video tools
 

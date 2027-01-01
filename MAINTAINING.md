@@ -21,7 +21,7 @@ If you edited an installed file directly, `install` leaves it alone and says so.
 Files are in `library/agents/<division>/<name>.md`.
 
 1. The `description` decides when Claude uses the agent. Say what it does, "Use when ...", and give an example request. Aim for 200 characters, because every session loads it. `validate` prints the total for all agents, which should not grow when you add one: shorten others to make room.
-2. Keep all eleven sections. They load only when the agent runs.
+2. Keep all eleven sections and at least five **Expert moves**: specific things a strong practitioner does and an average one forgets, each one checkable. "Be thorough" is not a move. They load only when the agent runs.
 3. End with one protocol line, which `install` replaces with the shared text in `library/protocols/`:
    - `@@builder@@` changes code
    - `@@advisor@@` writes documents only
@@ -31,6 +31,10 @@ Files are in `library/agents/<division>/<name>.md`.
 6. Add a row to `library/rules/ai-org.md` only if the description alone does not route well. Then recheck `tests/routing-scenarios.md`.
 
 Before adding an agent, check that no existing one covers the work. To retire one, delete its file, fix the references `validate` reports, and install.
+
+## Measure a change
+
+`evals/` holds five tasks with known answers. Run them with the old and the new version before you believe that an agent got better: see [evals/README.md](evals/README.md). They use your Claude plan, about half a dollar a task.
 
 ## Specialise for one application
 
@@ -51,7 +55,7 @@ Use the lightest option that works:
 
 ## Models and cost
 
-20 agents use Opus and 28 use Sonnet. Change `model:` or `effort:` in an agent's file to spend less or more. Run `/usage` in Claude Code to see what uses your plan.
+38 agents use Opus and 11 use Sonnet. Opus costs twice as much per token. Change `model:` or `effort:` in an agent's file to spend less or more. Run `/usage` in Claude Code to see what uses your plan.
 
 ## Remove
 
