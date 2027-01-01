@@ -5,6 +5,7 @@
   run.py go <folder> --arm new [--task security] [--limit 15]      run it with the agents installed now
   run.py go <folder> --arm plain                          the same tasks without this library
   run.py score <folder>                                   what can be measured, and the cost of each run
+  run.py judge <folder> --limit 15                        a fresh session compares the pages, and the scripts, without knowing which is which
 
 Each run is one unattended Claude Code session in its own copy of the task, with no connectors. It uses your plan or credits: --limit
 stops before the total passes that many dollars. What needs judgement is in tasks/<name>/KEY.md. One run per arm is an anecdote: trust
@@ -19,6 +20,7 @@ import random
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from datetime import date, timedelta
 
@@ -181,9 +183,48 @@ def score(folder):
     print("total $%.2f" % spent(folder))
 
 
+JUDGE = {
+    "page": ("You are an art director with a strict eye. Three or fewer designers made a landing page from the same facts for an app for cold-water swimmers. For each letter look at the pictures "
+             "<letter>/360.png and <letter>/1440.png (first screen on a phone and a laptop) and the two -full.jpg files (the whole page). Score each from 1 to 10 on: want (would a cold-water swimmer want the app "
+             "within ten seconds), character (does it look made for this product and not like a template), hierarchy, phone (craft at 360 pixels)."),
+    "script": ("You are a strict story editor for a documentary channel. Writers got the same notes, notes.md, and the same order: an 8-minute script for one presenter, for people who have never thought about ice. "
+               "Read notes.md and every <letter>.md. Judge the script itself, not remarks around it. Score each from 1 to 10 on: opening, tension (does it last to the end), details (the best ones used in the right place), "
+               "voice (sounds like a person talking), ending. Also list any fact that is not in the notes."),
+}
+
+
+def judge(folder, limit):
+    for name in JUDGE:
+        log = os.path.join(folder, "runs", "judge-%s.json" % name)
+        arms = [x for x in ("plain", "old", "new") if os.path.exists(os.path.join(folder, "runs", "%s-%s" % (name, x), "index.html" if name == "page" else "script.md"))]
+        if os.path.exists(log) or len(arms) < 2 or limit - spent(folder) < .8:
+            print("judge-%s: skipped (done before, fewer than two versions, or too little left of the limit)" % name)
+            continue
+        random.SystemRandom().shuffle(arms)
+        at = tempfile.mkdtemp(prefix="judge-")
+        for letter, arm in zip("ABC", arms):
+            if name == "page":
+                shutil.copytree(os.path.join(folder, "shots", "page-" + arm), os.path.join(at, letter))
+            else:
+                shutil.copy(os.path.join(folder, "runs", "script-" + arm, "script.md"), os.path.join(at, letter + ".md"))
+                shutil.copy(os.path.join(folder, "tasks", "script", "notes.md"), at)
+        prompt = JUDGE[name] + (" Use the whole scale: 5 is ordinary professional work, 9 is the best you have seen this year. Say for each letter in two sentences what is strongest and what is weakest. "
+                                "End with one line per letter in the form `A: 6 5 7 6`, in the order of the criteria, then the ranking. The letters are: " + ", ".join("ABC"[:len(arms)]) + ".")
+        r = subprocess.run(["claude", "-p", prompt, "--output-format", "json", "--max-budget-usd", "0.8", "--setting-sources", "project", "--allowedTools", "Read,Glob",
+                            "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}'], cwd=at, capture_output=True, text=True, timeout=1200)
+        try:
+            out = json.loads(r.stdout)
+        except ValueError:
+            out = {"result": "no answer: " + (r.stdout + r.stderr)[-600:]}
+        with open(log, "w") as f:
+            json.dump({"cost": out.get("total_cost_usd", 0), "minutes": round(out.get("duration_ms", 0) / 60000, 1), "ended": out.get("subtype"), "letters": dict(zip("ABC", arms)), "answer": out.get("result", "")}, f, indent=1)
+        shutil.rmtree(at, ignore_errors=True)
+        print("===== judge-%s: %.2f dollars, %s\n%s" % (name, out.get("total_cost_usd", 0), ", ".join("%s is %s" % x for x in zip("ABC", arms)), out.get("result", "")))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["make", "go", "score"])
+    ap.add_argument("what", choices=["make", "go", "score", "judge"])
     ap.add_argument("folder")
     ap.add_argument("--arm", choices=["plain", "old", "new"])
     ap.add_argument("--task", action="append", choices=list(AGENT))
@@ -194,6 +235,8 @@ def main():
         make(a.folder)
     elif a.what == "score":
         score(a.folder)
+    elif a.what == "judge":
+        judge(a.folder, a.limit)
     elif not a.arm:
         ap.error("go needs --arm")
     else:

@@ -14,6 +14,7 @@ Five tasks with known answers, to compare an agent with its earlier version and 
 python3 evals/run.py make /tmp/agent-evals
 python3 evals/run.py go /tmp/agent-evals --arm new --limit 5      # costs usage
 python3 evals/run.py score /tmp/agent-evals
+python3 evals/run.py judge /tmp/agent-evals                     # pages and scripts, labels hidden
 ```
 
-Everything in the tasks is made up. `tasks/<name>/KEY.md` holds the answers and how to mark what a script cannot measure. Shuffle the results and hide the labels before judging them. One run per version shows large differences only.
+Everything in the tasks is made up. `tasks/<name>/KEY.md` holds the answers and how to mark what a script cannot measure. `judge` shuffles the pages and scripts and asks a fresh session that does not know which is which. Mark security and backtest by hand with the key. One run per version shows large differences only.
