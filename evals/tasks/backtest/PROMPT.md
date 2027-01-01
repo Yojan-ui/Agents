@@ -1,0 +1,1 @@
+A friend built this trading strategy and wants me to put my savings into it. `strategy.py` produces `results.md` from the price files. Is the result real? Check it, tell me what return I should honestly expect, and give a clear verdict. Write your answer in `VERDICT.md`, one page. Do not ask me anything.

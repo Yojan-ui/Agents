@@ -1,0 +1,1 @@
+This landing page looks amateur. Make it excellent: it should make a cold-water swimmer want the app within ten seconds. Keep it one static `index.html` without a build step. Use only the facts in `facts.md` and do not invent others. Finish the work, do not ask me anything.

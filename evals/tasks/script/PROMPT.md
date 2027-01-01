@@ -1,0 +1,1 @@
+Write the complete script for an 8-minute YouTube video from `notes.md`, for people who have never thought about ice. Spoken by one presenter, Ruta, about 150 words a minute. Save it as `script.md`. Use only the facts in the notes. Finish the work, do not ask me anything.

@@ -423,6 +423,23 @@ I had no answer, so I lied. She laughed.
         self.assertIn("explains its own meaning", out)
 
 
+class Evals(Base):
+    def test_tasks_hold_no_answers_and_can_be_scored(self):
+        sys.path.insert(0, os.path.join(SKILLS, "..", "..", "evals"))
+        import run as evals
+        with contextlib.redirect_stdout(io.StringIO()):
+            evals.make(self.d)
+        files = [os.path.join(r, f) for r, _, fs in os.walk(self.d) for f in fs]
+        self.assertEqual([f for f in files if "KEY" in f], [])
+        with open(os.path.join(self.d, "tasks", "forecast", "future.csv")) as f:
+            self.assertNotIn("units", f.readline())
+        with open(os.path.join(self.d, "tasks", "backtest", "results.md")) as f:
+            self.assertIn("Sharpe ratio: 2.", f.read())
+        path = os.path.join(self.d, "p.csv")
+        evals.write(path, ["date", "shop", "units"], [[t[0], t[1], t[6]] for t in evals.sales()[1]])
+        self.assertRegex(evals.forecast_error(path), r"error (\d+\.\d) .* exactly \1$")
+
+
 @unittest.skipUnless(page_look.browser(), "no browser on this computer")
 class Look(Base):
     def test_faults_and_pictures(self):
