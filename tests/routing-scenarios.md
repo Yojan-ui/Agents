@@ -32,6 +32,7 @@ Last check: 31 December 2026. A separate Sonnet agent was given only the routing
 |---|---|---|
 | This model learned from made-up data. Find real data and train it on that | `real-data-training` Skill, real-data-specialist | UCI Bike Sharing, 17,379 rows, split by time. Error on the same real rows 137.1 before, 53.1 after, recalculated separately. It missed a simpler model that reached 49.2, and checked the data after choosing the model. The Skill was changed in 2.4.1 |
 | Research this deeply: which method is best for forecasting hourly bike demand, and why? | elite-researcher | Read papers and compared methods on real data. The main session changed the order of its two best methods without saying so, and no brief was saved. The rule and the agent were changed in 2.4.1 |
+| Judge my project and tell me how to make it better. Do not change anything (version 2.4.0) | `judge-panel` Skill, then technical-judge, product-judge and impact-judge in one message | Averages 6.0, 4.6 and 4.4, no file changed. They found that a 28-day average beats the new model. They tried seven times to run things a judge may not, and the answer left out the full score table. The Skill was changed in 2.4.2 |
 
 ## Earlier versions
 

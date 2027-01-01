@@ -2,7 +2,7 @@
 """PreToolUse guard: secrets, other projects' files, and actions that need the user's approval.
 
 deny: reading or writing secret files, writing live credentials, touching another registered project.
-ask:  deleting, deploying, publishing, pushing, rewriting history, changing shared data, infrastructure or global files, spending media credits.
+ask:  deleting, deploying, publishing, pushing, rewriting history, changing shared data, infrastructure or global files, spending credits or money.
 It inspects tool input text. It is a guard rail against mistakes, not a sandbox.
 """
 import os
@@ -13,6 +13,7 @@ from glob import iglob
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as c
+import spending
 from shellparse import script_arg, segments
 
 SECRET_FILE = re.compile(r"^(\.env(\..+)?|.+\.env|id_(rsa|ed25519|ecdsa)|.+\.pem|.+\.p12|.+\.pfx|\.netrc|\.npmrc|\.pypirc|credentials(\.json)?|service[-_]account.*\.json)$", re.I)
@@ -29,6 +30,7 @@ APPROVE = [(re.compile(p), why) for p, why in [
     (r"^git (reset .*--hard|clean .*-\w*f|checkout (-- )?\.($| )|restore (?!--staged).*\.($| )|branch .*-D|stash (drop|clear)|filter-(branch|repo)|update-ref -d)", "can destroy local work"),
     (r"^(npm|pnpm|yarn|bun) publish|^(twine upload|poetry publish|uv publish|cargo publish|gem push|docker push|flutter pub publish)", "publishes a package or image"),
     (r"^(npm|pnpm|yarn|bun|make|just)( run)? \S*(deploy|release|publish)", "looks like a deployment or release"),
+    (r"^(npx )?(higgsfield|higgs|hf) website (create|deploy|publish)", "publishes a website"),
     (r"^gh (release (create|delete)|repo (delete|create|edit|archive)|pr merge|workflow run|secret|variable)", "changes GitHub"),
     (r"^(npx |bunx |pnpm dlx )?(vercel|vc)( (deploy|--prod|promote|rollback|remove|rm|env)\b| *$)", "deploys or changes Vercel"),
     (r"^(npx |bunx )?(netlify|wrangler|firebase|railway|fly|flyctl|serverless|sls|eas|heroku|surge|supabase|amplify)\b.*\b(deploy|publish|up|destroy|delete|submit|push|reset|secrets?)\b", "changes a hosted service"),
@@ -285,21 +287,10 @@ def check(data):
     return None
 
 
-def check_spending(data):
-    """Ask before the first paid generation at a service, and again after every tenth. quality_gate.py counts them."""
-    service = c.paid_service(data.get("tool_name", ""), data.get("tool_input") or {})
-    done = c.read_json(c.state_file(data.get("session_id"), ".paid"), {}).get(service, 0) if service else 1
-    if service and done % c.PAID_EVERY == 0:
-        name = "a connected service (%s)" % data["tool_name"].split("__")[-1] if re.fullmatch(r"[0-9a-f-]{32,36}", service) else service
-        return "ask", ("This spends credits at %s (%d generations so far in this session). Approve only if you agreed to the cost. "
-                       "The next question comes after %d more." % (name, done, c.PAID_EVERY))
-    return None
-
-
 if __name__ == "__main__":
     try:
         call = c.hook_input()
-        result = check(call) or check_spending(call)
+        result = check(call) or spending.check(call)
     except Exception as e:
         result = ("ask", "The guard could not check this call (%s: %s), so please confirm it." % (type(e).__name__, e))
     if result:

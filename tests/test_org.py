@@ -282,7 +282,8 @@ class Guard(Base):
             self.assertEqual(runs("PreToolUse", tool), ["guard.py"], tool)
         self.assertEqual(runs("PreToolUse", "WebSearch"), [])
         self.assertEqual(runs("PostToolUse", "mcp__terminal__run_in_terminal"), ["quality_gate.py"])
-        self.assertEqual(runs("PostToolUse", "mcp__ccd_directory__request_directory"), ["session_context.py"])
+        self.assertEqual(runs("PostToolUse", "mcp__ccd_directory__request_directory"), ["quality_gate.py", "session_context.py"])
+        self.assertEqual(runs("PostToolUse", "mcp__claude_ai_Higgsfield__generate_video"), ["quality_gate.py"], "nothing would count the generations")
 
     def test_sharing_opens_a_folder(self):
         tool = "python3 ~/.claude/ai-org/org.py "
@@ -351,9 +352,21 @@ class Guard(Base):
                           ("mcp__Canva__get-generate-image-job", {}), ("mcp__Supabase__execute_sql", {"query": "select 1"})):
             self.assertEqual(self.verdict(tool, inp, project), "pass", tool)
         self.assertEqual([self.bash("higgsfield model list"), self.bash("higgsfield generate cost workflow x"), self.bash("higgsfield generate list")], ["pass"] * 3)
-        with open(os.path.join(self.claude, "settings.json")) as f:
-            after = json.load(f)["hooks"]["PostToolUse"]
-        self.assertTrue(any(g["matcher"].startswith("^mcp__") and re.search(g["matcher"], video) for g in after), "nothing would count the generations")
+
+    def test_spending_and_publishing_tools_are_recognised(self):
+        project, server = os.path.join(self.home, "work", "alpha"), "mcp__claude_ai_Higgsfield__"
+        ask = ("generate_image_batch generate_3d ads_studio_generate ai_influencer_generate gpu_generate gpu_job_start gpu_rental canvas_run reframe "
+               "voice_change soul_train_wizard editing_room_render_timeline deploy_website publish_project tiktok_prepare_publish meta_ads_write "
+               "set_project_credit_limit renew_trial_auto_renewal").split()
+        free = ("estimate_video_cost ads_studio_quote gpu_job_quote gpu_rental_logs gpu_rental_stop canvas_remove canvas_create create_folder "
+                "get_project_publication tiktok_publish_status tiktok_music_trending show_generations cancel_trial_auto_renewal unpublish_project").split()
+        self.assertEqual([t for t in ask if self.verdict(server + t, {}, project) != "ask"], [])
+        self.assertEqual([t for t in free if self.verdict(server + t, {}, project) != "pass"], [])
+        self.assertEqual(self.verdict("mcp__claude-artifacts__publish_files", {}, project), "pass")
+        # one approval must not cover calls that cost many times more, or that publish
+        for tool in ("generate_video", "generate_video_batch", "publish_website"):
+            self.hook("quality_gate.py", {"tool_name": server + tool, "tool_input": {}, "hook_event_name": "PostToolUse"}, project)
+        self.assertEqual([self.verdict(server + t, {}, project) for t in ("generate_video", "generate_video_batch", "publish_website")], ["pass", "ask", "ask"])
 
     def test_bad_input_is_not_silently_allowed(self):
         self.assertEqual(self.verdict("Bash", {"command": "echo 'unbalanced"}, self.a), "pass")

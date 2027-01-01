@@ -258,7 +258,13 @@ class Trends(Base):
         self.assertIn("new phone", out)
         self.assertNotIn("monsoon", out)
         self.assertIn("NOT SEARCHED", out)
-        self.assertIn("NOTHING about gardening", self.look(lambda url: GOOGLE if "google" in url else WIKI, "--country", "IN", "--about", "gardening")[1])
+        self.assertIn("no row contains gardening", self.look(lambda url: GOOGLE if "google" in url else WIKI, "--country", "IN", "--about", "gardening")[1])
+
+    def test_other_languages_are_shown_not_lost(self):
+        text = GOOGLE.replace("new phone", "\u0c06\u0c39\u0c3e\u0c30\u0c02")
+        out = self.look(lambda url: text if "google" in url else WIKI, "--country", "IN", "--about", "food")[1]
+        self.assertIn("no row contains food", out)
+        self.assertIn("\u0c06\u0c39\u0c3e\u0c30\u0c02 (500+ searches)", out)
 
     def test_all_sources_down_is_a_failure(self):
         def get(url):

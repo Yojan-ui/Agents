@@ -38,9 +38,8 @@ HOOKS = {
     "SessionStart": [("", "session_context.py", 15)],
     "DirectoryAdded": [("", "session_context.py", 10)],
     "PreToolUse": [("Bash|Monitor|Read|Edit|Write|NotebookEdit|Grep|Glob|SendUserFile", "guard.py", 10), ("^mcp__", "guard.py", 10)],
-    "PostToolUse": [("Edit|Write|NotebookEdit|Bash|Monitor|Agent|Task", "quality_gate.py", 10), ("^mcp__terminal__run_in_terminal$", "quality_gate.py", 10),
-                    ("__(request_directory|change_directory)$", "session_context.py", 10),
-                    ("^mcp__.*(image|video|speech|music|audio|sound|voice|preset|model|avatar|flow|run_app)", "quality_gate.py", 10)],
+    "PostToolUse": [("Edit|Write|NotebookEdit|Bash|Monitor|Agent|Task", "quality_gate.py", 10), ("^mcp__", "quality_gate.py", 10),
+                    ("__(request_directory|change_directory)$", "session_context.py", 10)],
     "Stop": [("", "quality_gate.py", 10)],
 }
 AGENT_KEYS = {"name", "description", "tools", "disallowedTools", "model", "permissionMode", "maxTurns", "autoCompactWindow", "skills",

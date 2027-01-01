@@ -16,6 +16,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as c
+import spending
 from scope_guard import blocked
 
 CODE = (".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".go", ".rs", ".java", ".kt", ".swift", ".rb", ".php", ".cs", ".c", ".cc", ".cpp",
@@ -115,11 +116,8 @@ def same_but_wording(root, path):
 
 def record(data):
     s, tool, inp = data.get("session_id"), data.get("tool_name", ""), data.get("tool_input") or {}
-    agent, service = data.get("agent_type"), c.paid_service(tool, inp)
-    if service:  # approved and done, so guard.py can count it
-        path = c.state_file(s, ".paid")
-        counts = c.read_json(path, {})
-        c.write_json(path, dict(counts, **{service: counts.get(service, 0) + 1}))
+    agent = data.get("agent_type")
+    spending.record(data)
     if tool in ("Edit", "Write", "NotebookEdit"):
         path = str(inp.get("file_path") or inp.get("notebook_path") or "")
         root = c.project_root(data.get("cwd")) or ""

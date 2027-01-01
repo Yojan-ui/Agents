@@ -70,7 +70,7 @@ The video agents work with what is connected. ffmpeg (`brew install ffmpeg` on a
 | Hook | Effect |
 |---|---|
 | Session summary | Tells Claude the repository, stack, commands and context files at the start |
-| Guard | Blocks reading, writing or uploading `.env` and key files, live credentials in code, and other projects' folders. Covers the desktop app's terminal and tools from other servers. Asks before deleting, pushing, publishing, deploying, or changing infrastructure, databases or global files. Asks before the first paid image, video or voice generation at a service, and again after every tenth |
+| Guard | Blocks reading, writing or uploading `.env` and key files, live credentials in code, and other projects' folders. Covers the desktop app's terminal and tools from other servers. Asks before deleting, pushing, publishing, deploying, or changing infrastructure, databases or global files. Asks before the first paid image, video or voice generation at a service, again after every tenth, and every time for batches, GPU rental, publishing, purchases and spending limits |
 | Scope guard | Keeps review agents read-only and strategy agents to documents |
 | Quality gate | If 3 or more code files or a security-sensitive file changed and nothing was tested, asks Claude once to test or say why not. If sign-in, payment or similar files or pages changed, also asks for a review by a security specialist who did not write the change |
 

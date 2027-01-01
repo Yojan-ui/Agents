@@ -26,6 +26,6 @@ Higgsfield in a terminal: `higgsfield model list`, `higgsfield account`, `higgsf
 Subject and its one action, setting, light, lens and camera move, pace, sound, in that order. One action and one camera move per shot. Describe motion, because the still already shows the rest. Put words on screen in the edit, not in the prompt. For continuity, reuse the same reference images and repeat the same description of character, clothes and light.
 
 ## Cost
-Price depends on model, seconds, size and sound. On 10 December 2026 Higgsfield's own page gave 70 credits for ten seconds of Seedance 2.5 at 720p and 160 at 1080p. Read the live price before each batch. An estimate call is free, while a repeated call is charged again, so check the job's state before retrying.
+Price depends on model, seconds, size and sound. On 10 December 2026 Higgsfield's own page gave 70 credits for ten seconds of Seedance 2.5 at 720p and 160 at 1080p. Read the live price before each batch. In the connector, `estimate_video_cost` and the other estimate tools give it. An estimate is free, while a repeated call is charged again, so check the job's state before retrying.
 
 Save each result at once in `raw/` as `shot-03_v2.mp4`, and note prompt, model, seed, job number and credits in `shots.csv`.

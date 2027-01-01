@@ -20,6 +20,8 @@ GOOGLE = "https://trends.google.com/trending/rss?geo=%s"
 WIKI = "https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/%s/all-access/%s"
 SKIP = re.compile(r"^(Main_Page|Special:|Wikipedia:|Portal:|Help:|File:|[^:]+:(Search|Random)|-$|\.xxx$)|Hauptseite|Portada|Accueil|メインページ|मुखपृष्ठ")
 
+OTHER_SCRIPT = re.compile(r"[^\W\d_\u0000-\u024f]")  # letters beyond the Latin alphabet
+
 
 def fetch(url, timeout=30):
     req = urllib.request.Request(url, headers={"User-Agent": "trends.py (Python urllib)"})
@@ -77,7 +79,7 @@ def wiki_day(country, now, get):
 def main(argv, get=fetch, now=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--country", required=True, help="two letters, such as IN, US or GB")
-    p.add_argument("--about", default="", help="keep only rows with one of these words, separated by commas")
+    p.add_argument("--about", default="", help="keep only rows with one of these words, separated by commas. Give local languages too")
     p.add_argument("--limit", type=int, default=20)
     a = p.parse_args(argv)
     country, now = a.country.upper(), now or datetime.now(timezone.utc)
@@ -97,9 +99,12 @@ def main(argv, get=fetch, now=None):
         kept = [r for r in rows if matches(r, words)]
         print("\n%s: %d of %d" % (name, min(len(kept), a.limit), len(rows)))
         if not kept:
-            print("NOTHING about %s. That is a result: this subject is not among the day's largest." % ", ".join(words) if words else "NOTHING returned")
+            print("NOTHING: no row contains %s. The words are matched as written, not by meaning" % " or ".join(words) if words else "NOTHING returned")
         for r in kept[:a.limit]:
             print("- %s | %s | %s%s%s" % (r["name"], r["size"], r["age"], " | " + r["why"][:110] if r["why"] else "", " | " + r["link"] if r["link"] else ""))
+        other = [r for r in rows if r not in kept and OTHER_SCRIPT.search(r["name"])][:8] if words else []
+        if other:
+            print("In other scripts, so not matched. Read them: " + "; ".join("%s (%s)" % (r["name"], r["size"]) for r in other))
     print("\nNot covered: trends inside Instagram, TikTok and YouTube.")
     return 1 if failed == 2 else 0
 
