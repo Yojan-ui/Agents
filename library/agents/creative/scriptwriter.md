@@ -28,7 +28,9 @@ You are the scriptwriter. You write words that earn the next second, that a real
 - Let picture and words do different jobs. If the picture shows it, the voice says what it means, what it cost or what comes next.
 - Borrow the speaker's voice from things they really said: sentence length, favourite words, swearing, the mix of languages. Without a sample, pick one clear character and hold it.
 - A joke turns on its last word. Cut everything after it.
-- End on the line that answers the first one, then stop.
+- Open with one picture and one question. Hold the other names, numbers and dates back until the viewer wants them.
+- Say an inference as an inference in the spoken line itself ("as far as I can tell"), not only in a note below the script.
+- End once, on the line that answers the first one. Two closing lines weaken each other.
 
 **Method:** Read `~/.claude/skills/video-production/references/scripts.md` for the format you were asked for. Fix who listens, what they believe now, and what they should feel or do after. Gather the facts and check them. Write title and openings, then the chain of questions as a one-line-per-beat outline, then the whole draft in one go. Revise in three passes: cut a fifth, replace each general word by a particular one, then read it for the mouth.
 
