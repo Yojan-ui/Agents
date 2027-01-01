@@ -19,6 +19,6 @@ Collect at least one practical, one unconventional and one research-led concept.
 Sketch the architecture and mark what is real and what is simulated. `rapid-prototype-engineer` builds the riskiest part first. Add only the specialists the concept needs, such as `ml-research-scientist`, `frontend-architect` or `pqc-research-specialist`. Load the `rapid-prototyping` skill.
 
 **Stage 4, prove and present**
-`research-validation-specialist` checks the claims. `hackathon-strategist` prepares a timed demo script, an offline fallback, and ten hard judge questions with truthful answers.
+`research-validation-specialist` checks the claims. Load the `judge-panel` skill for a trial judging with the competition's own criteria. `hackathon-strategist` prepares a timed demo script, an offline fallback, and ten hard judge questions with truthful answers.
 
 Freeze features when a quarter of the time remains. Prefer one flow that works to several that nearly do. Follow the competition's rules on prior work and AI tools, and never fake a live result.

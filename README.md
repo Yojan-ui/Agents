@@ -1,6 +1,6 @@
 # AI engineering organisation for Claude Code
 
-38 specialist agents, 17 Skills, automatic routing and safety hooks. Installed once in `~/.claude`, used by every application. Each application keeps its own facts in its own repository.
+43 specialist agents, 19 Skills, automatic routing and safety hooks. Installed once in `~/.claude`, used by every application. Each application keeps its own facts in its own repository.
 
 You talk to Claude normally. The main conversation is the orchestrator: it picks the specialists, runs them in parallel or in order, combines their work and checks it.
 
@@ -51,6 +51,9 @@ This creates `CLAUDE.md` with routing for that application, six context files an
 | Implement ML-KEM in the application | pqc-research-specialist, application-security-architect, backend-architect |
 | Develop a quantum portfolio optimisation engine | quantum-quantitative-finance-researcher, quantitative-research-scientist, financial-modelling-researcher |
 | Develop a novel AI-based hackathon prototype | chief-innovation-officer, unconventional-rnd-architect, ml-research-scientist, rapid-prototype-engineer |
+| Find real datasets and train the model on them | real-data-specialist, then an independent check of the result |
+| Judge my project and improve it | technical-judge, product-judge and impact-judge in parallel, then the specialists who fix the weakest points |
+| Research this question deeply | elite-researcher |
 | Review the entire application | startup-cto plus security, back-end, front-end and quality reviewers |
 | Improve our go-to-market strategy | startup-cmo, venture-strategist |
 

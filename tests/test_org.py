@@ -61,7 +61,7 @@ class Install(Base):
     def test_library_is_valid(self):
         code, out = self.org("validate")
         self.assertEqual(code, 0, out)
-        self.assertIn("38 agents, 17 skills", out)
+        self.assertIn("43 agents, 19 skills", out)
 
     def test_existing_setup_survives(self):
         mine = {"model": "opus", "permissions": {"deny": ["Read(x)"]}, "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "say done"}]}]}}

@@ -26,7 +26,7 @@ SENSITIVE = re.compile(r"auth|login|log-in|signin|sign-in|signup|sign-up|passw|s
 CHECK = re.compile(r"\b(pytest|unittest|vitest|jest|playwright|cypress|mypy|pyright|tsc|eslint|ruff|biome|clippy|govulncheck)\b"
                    r"|\b(npm|pnpm|yarn|bun|make|just|go|cargo|mvn|gradle|\./gradlew|dotnet|rails|bundle|mix|swift|flutter)\b[^|;&]*\b(test|lint|check|typecheck|type-check|vet|verify)\b", re.I)
 SECURITY = {"cybersecurity-researcher", "application-security-architect", "cloud-security-specialist", "pqc-research-specialist"}
-READ_ONLY = {"cybersecurity-researcher", "research-validation-specialist"}
+READ_ONLY = {"cybersecurity-researcher", "research-validation-specialist", "technical-judge", "product-judge", "impact-judge"}
 
 
 def log_path(session):

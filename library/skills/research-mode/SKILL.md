@@ -5,7 +5,7 @@ description: 'Runs rigorous scientific or technical research from question to co
 
 # Research mode
 
-Choose researchers by domain: `scientific-research-director` for a programme of several stages, `literature-review-specialist` for what is known, and the domain scientist for the substance. A quick factual question needs only a search.
+Choose researchers by domain: `elite-researcher` for one deep or disputed question, `scientific-research-director` for a programme of several stages, `literature-review-specialist` for what is known, and the domain scientist for the substance. A quick factual question needs only a search.
 
 1. **Question:** one sentence, its scope, and what each answer would change.
 2. **Primary literature:** search terms, sources opened, dates.

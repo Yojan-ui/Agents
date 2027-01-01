@@ -51,7 +51,7 @@ Use the lightest option that works:
 
 ## Models and cost
 
-17 agents use Opus and 21 use Sonnet. Change `model:` or `effort:` in an agent's file to spend less or more. Run `/usage` in Claude Code to see what uses your plan.
+19 agents use Opus and 24 use Sonnet. Change `model:` or `effort:` in an agent's file to spend less or more. Run `/usage` in Claude Code to see what uses your plan.
 
 ## Remove
 

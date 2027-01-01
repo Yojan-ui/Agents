@@ -1,9 +1,9 @@
 """Checking tools that ship inside Skills. Run: python3 -m unittest discover -s tests"""
 import contextlib, io, os, random, sys, tempfile, unittest, zipfile
 SKILLS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "library", "skills")
-for skill in ("frontend-development", "security-audit", "financial-modelling", "quant-backtesting"):
+for skill in ("frontend-development", "security-audit", "financial-modelling", "quant-backtesting", "real-data-training"):
     sys.path.insert(0, os.path.join(SKILLS, skill, "scripts"))
-import page_audit, qstats, sec_sweep, xlsx_audit
+import check_dataset, find_datasets, page_audit, qstats, sec_sweep, xlsx_audit
 
 
 def run(mod, *args):
@@ -127,6 +127,91 @@ class Sec(Base):
         self.put("b.js", "const m = re.exec(s); el.textContent = m;\n")
         code, out = run(sec_sweep, self.d)
         self.assertEqual(code, 0, out)
+
+
+class Datasets(Base):
+    def table(self, name, rows, head="id,age,city,amount,label"):
+        return self.put(name, head + "\n" + "".join(",".join(map(str, r)) + "\n" for r in rows))
+
+    def people(self, n, seed=1, start=0):
+        rng = random.Random(seed)
+        return [(start + i, rng.randint(18, 90), rng.choice("ABCD"), round(rng.gauss(50, 9), 2), int(rng.random() < 0.3)) for i in range(n)]
+
+    def test_honest_table_is_quiet(self):
+        train, test = self.table("a.csv", self.people(737)), self.table("b.csv", self.people(201, 2, 5000))
+        code, out = run(check_dataset, train, "--target", "label", "--test", test)
+        self.assertEqual(code, 0, out)
+        for word in ("LEAK", "OVERLAP", "HINT", "DUPLICATES", "GAPS"):
+            self.assertNotIn(word, out)
+        self.assertIn("ID-LIKE id", out)
+        self.assertIn("737 rows, 5 columns", out)
+
+    def test_leaks(self):
+        people = self.people(600)
+        number = self.table("n.csv", [(*r, r[4] * 10 + i % 7) for i, r in enumerate(people)], "id,age,city,amount,label,refund")
+        word = self.table("w.csv", [(*r, "closed" if r[4] else "open") for r in people], "id,age,city,amount,label,status")
+        value = self.table("v.csv", [(*r, r[3] * 1.2) for r in people], "id,age,city,amount,label,with_tax")
+        self.assertIn("LEAK refund", run(check_dataset, number, "--target", "label")[1])
+        self.assertIn("LEAK status", run(check_dataset, word, "--target", "label")[1])
+        code, out = run(check_dataset, value, "--target", "with_tax")
+        self.assertTrue(code == 1 and "LEAK amount" in out, out)
+
+    def test_rare_label_is_not_a_leak(self):
+        rng = random.Random(3)
+        rows = [(*r[:4], int(rng.random() < 0.01)) for r in self.people(1999)]
+        self.assertNotIn("LEAK", run(check_dataset, self.table("r.csv", rows), "--target", "label")[1])
+
+    def test_overlap(self):
+        people = self.people(400)
+        train = self.table("a.csv", people)
+        renumbered = self.table("b.csv", [(9000 + i, *r[1:]) for i, r in enumerate(people[:50])])
+        code, out = run(check_dataset, train, "--test", renumbered, "--group", "city")
+        self.assertEqual(code, 1)
+        self.assertIn("OVERLAP 50 of 50 test rows", out)
+        self.assertIn("Split by city", out)
+        days = ["2024-%02d-01" % m for m in range(1, 13)]
+        early, late = (self.table(n, [(d, i) for i, d in enumerate(x)], "day,y") for n, x in (("e.csv", days[:8]), ("l.csv", days[6:])))
+        self.assertIn("OVERLAP in time", run(check_dataset, early, "--test", late, "--time", "day")[1])
+        later = self.table("m.csv", [(d, i) for i, d in enumerate(days[8:])], "day,y")
+        self.assertEqual(run(check_dataset, early, "--test", later, "--time", "day")[0], 0)
+
+    def test_made_up_data_and_problems(self):
+        rows = [(i, "u%d@example.com" % i, i % 2, "x") for i in range(2000)]
+        out = run(check_dataset, self.table("s.csv", rows, "id,email,label,kind"), "--target", "label")[1]
+        for want in ("HINT", "exactly 2000 rows", "exactly equal", "placeholder", "PERSONAL DATA likely in email", "CONSTANT kind"):
+            self.assertIn(want, out)
+        lines = self.put("j.jsonl", '{"a": 1, "b": null}\n{"a": 1, "b": null}\n{"a": 2, "b": "x"}\n')
+        out = run(check_dataset, lines)[1]
+        self.assertTrue("DUPLICATES 1 rows" in out and "b 67%" in out, out)
+        self.assertEqual(run(check_dataset, lines, "--target", "zzz")[0], 2)
+        self.assertEqual(run(check_dataset, self.put("x.parquet", "x"))[0], 2)
+        self.assertEqual(run(check_dataset, self.put("empty.csv", ""))[0], 2)
+
+    def test_search(self):
+        """Hugging Face and Zenodo answers have the shape returned on 1 January 2027. The DataCite one follows its documentation."""
+        answers = {
+            "huggingface.co": [{"id": "x/fraud", "tags": ["license:mit", "size_categories:1K<n<10K"], "lastModified": "2024-02-12T19:37:37.000Z", "gated": "auto",
+                                "description": "This dataset was downloaded from https://www.kaggle.com/datasets/a/b and uploaded."}],
+            "zenodo.org": {"hits": {"hits": [{"doi_url": "https://doi.org/10.5281/zenodo.1", "files": [{"size": 1539339}], "links": {},
+                                             "metadata": {"title": "Solar data", "description": "<p>Simulated hourly values</p>", "access_right": "open", "license": {"id": "cc-by-4.0"}}}]}},
+            "api.datacite.org": {"data": [{"id": "10.5281/zenodo.1", "attributes": {"titles": [{"title": "Solar data"}], "publisher": "Zenodo"}},
+                                          {"id": "10.5061/dryad.2", "attributes": {"titles": [{"title": "Field data"}], "publisher": {"name": "Dryad"}, "publicationYear": 2021,
+                                                                                   "rightsList": [{"rightsIdentifier": "cc0-1.0"}]}}]}}
+
+        def get(url, params, headers=None):
+            host = url.split("/")[2]
+            if host not in answers:
+                raise OSError("down")
+            return answers[host]
+        original, find_datasets.get = find_datasets.get, get
+        self.addCleanup(setattr, find_datasets, "get", original)
+        code, out = run(find_datasets, "solar")
+        self.assertEqual(code, 0)
+        for want in ("licence mit", "find the original: https://www.kaggle.com/datasets/a/b", "needs access approval", "may not be real (simulated)", "2 MB",
+                     "held by Dryad", "licence cc0-1.0", "NOT SEARCHED datagov (OSError: down)", "3 leads"):
+            self.assertIn(want, out)
+        answers.clear()
+        self.assertEqual(run(find_datasets, "solar")[0], 2)
 
 
 if __name__ == "__main__":

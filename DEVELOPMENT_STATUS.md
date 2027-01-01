@@ -1,8 +1,8 @@
 # Development status
 
-Version 2.2.0, 1 January 2027.
+Version 2.3.0, 1 January 2027.
 
-- **Working:** install, update, uninstall, project setup, all hooks, 38 agents, 17 Skills
+- **Working:** install, update, uninstall, project setup, all hooks, 43 agents, 19 Skills
 - **Installed:** on macOS from this repository. `doctor` reports healthy, and the session summary and guard work there
 - **Tried live:** login page requests started the right specialists on their own, two of them in parallel, and a tiny edit started none. See `tests/routing-scenarios.md`
 - **Checked in the terminal (Claude Code 2.1.356) and the desktop app's Code tab (2.1.358):** all agents and Skills load in a project the library was not set up for, and the guard refuses a `.env` read, also with the system Python 3.9

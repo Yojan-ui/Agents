@@ -20,13 +20,16 @@ Match the request to the agent descriptions. These are starting points, so add o
 | Auth, permissions, payments | backend-architect, application-security-architect, frontend-architect (if screens change) |
 | Post-quantum cryptography | pqc-research-specialist, application-security-architect, backend-architect (if integrated) |
 | Security audit | cybersecurity-researcher, cloud-security-specialist (if infrastructure) |
-| ML model | ml-research-scientist, ai-model-training-engineer, mlops-engineer or backend-architect (to serve it) |
+| ML model | ml-research-scientist, real-data-specialist (if it lacks real data), ai-model-training-engineer, mlops-engineer or backend-architect (to serve it) |
+| Find real datasets, train on real data | real-data-specialist, ai-model-training-engineer (if fine-tuning or GPU), research-validation-specialist |
 | LLM feature, RAG, agents | ai-architecture-researcher, backend-architect |
 | Trading or portfolio | quantitative-research-scientist, financial-risk-specialist |
 | Quantum finance or portfolios | quantum-quantitative-finance-researcher, quantitative-research-scientist and financial-modelling-researcher together |
 | Hackathon or novel prototype | chief-innovation-officer, unconventional-rnd-architect, rapid-prototype-engineer, plus the domain specialist (ml-research-scientist when AI is the core) |
 | Go-to-market, growth, investors | startup-cmo, venture-strategist |
 | Review everything | startup-cto, cybersecurity-researcher, backend-architect, frontend-architect, software-quality-engineer |
+| Judge, score or rate the project | technical-judge, product-judge and impact-judge together, through the `judge-panel` skill |
+| One deep or disputed question | elite-researcher |
 | Scientific research | literature-review-specialist, the domain scientist, research-validation-specialist |
 
 ## Work on the real application

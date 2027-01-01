@@ -350,7 +350,7 @@ def validate(a=None, quiet=False):
     # every agent, skill and script mentioned anywhere must exist
     texts = [(p, read(p)) for p in agents + [os.path.join(LIB, "skills", s, "SKILL.md") for s in skills]
              + [os.path.join(LIB, "rules", "ai-org.md")]]
-    suffix = r"(?:architect|specialist|engineer|researcher|scientist|strategist|officer|director|editor|cto|cmo)"
+    suffix = r"(?:architect|specialist|engineer|researcher|scientist|strategist|officer|director|editor|judge|cto|cmo)"
     known = set(names) | set(skills)
     for p, t in texts:
         for w in set(re.findall(r"\b[a-z]+(?:-[a-z]+)*-%s\b" % suffix, t)):
@@ -414,7 +414,7 @@ ROWS = [
     ("frontend-architect", "Interface", "`frontend-architect`, `ui-ux-design-specialist` when look or flow changes"),
     ("backend-architect", "APIs, data and server logic", "`backend-architect`"),
     ("application-security-architect", "Auth, permissions, payments, personal data", "`backend-architect`, `application-security-architect`"),
-    ("ml-research-scientist", "Predictive models", "`ml-research-scientist`, `mlops-engineer` to serve them"),
+    ("ml-research-scientist", "Predictive models", "`ml-research-scientist`, `real-data-specialist` for datasets, `mlops-engineer` to serve them"),
     ("deep-learning-architect", "Neural networks and training", "`deep-learning-architect`, `ai-model-training-engineer`"),
     ("ai-architecture-researcher", "LLM features, retrieval, agents", "`ai-architecture-researcher`, `backend-architect`"),
     ("data-science-researcher", "Analysis and datasets", "`data-science-researcher`"),
