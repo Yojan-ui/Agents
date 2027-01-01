@@ -115,6 +115,8 @@ def main(argv):
     p.add_argument("--for", dest="target", choices=sorted(VERTICAL) + ["wide"], default="reels")
     p.add_argument("--sheet", help="write a picture with twelve frames here")
     a = p.parse_args(argv)
+    for folder in ("~/.local/bin", "/opt/homebrew/bin", "/usr/local/bin"):  # not every shell has these on its path
+        os.environ["PATH"] += os.pathsep + os.path.expanduser(folder)
     if not (shutil.which("ffmpeg") and shutil.which("ffprobe")):
         print("NOT CHECKED: ffmpeg is not installed. On a Mac: brew install ffmpeg")
         return 2
