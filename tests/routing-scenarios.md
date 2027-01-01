@@ -26,6 +26,13 @@ Last check: 31 December 2026. A separate Sonnet agent was given only the routing
 | Rename the heading on the login page | None | One line changed |
 | Improve the login page (again, new copy) | `orchestrate` Skill, frontend-architect, then cybersecurity-researcher and ui-ux-design-specialist in parallel | Page rebuilt, tests pass, reviewed before finishing. The routing rule caused the review, not the gate |
 
+1 January 2027, version 2.3.1, in a sample project that predicts bike rentals from made-up data. Each request ran unattended in a fresh session.
+
+| Request | Started | Result |
+|---|---|---|
+| This model learned from made-up data. Find real data and train it on that | `real-data-training` Skill, real-data-specialist | UCI Bike Sharing, 17,379 rows, split by time. Error on the same real rows 137.1 before, 53.1 after, recalculated separately. It missed a simpler model that reached 49.2, and checked the data after choosing the model. The Skill was changed in 2.4.1 |
+| Research this deeply: which method is best for forecasting hourly bike demand, and why? | elite-researcher | Read papers and compared methods on real data. The main session changed the order of its two best methods without saying so, and no brief was saved. The rule and the agent were changed in 2.4.1 |
+
 ## Earlier versions
 
 The first version of the rule missed A (no agent), and named a different AI specialist for E. The second missed financial modelling in D. The rule was corrected each time, and this table is the third run.

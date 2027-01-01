@@ -1,6 +1,6 @@
 # Development status
 
-Version 2.4.0, 1 January 2027.
+Version 2.4.1, 1 January 2027.
 
 - **Working:** install, update, uninstall, project setup, all hooks, 48 agents, 20 Skills
 - **Installed:** on macOS from this repository. `doctor` reports healthy, and the session summary and guard work there

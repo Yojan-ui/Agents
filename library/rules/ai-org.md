@@ -46,3 +46,4 @@ Use only the current repository's information. Never carry names, code, data or 
 - Significant change: run the affected tests, type check and lint, then the main path. Sensitive change, including a sign-in, sign-up or payment page: cybersecurity-researcher reviews it before you finish, unless only wording or styling changed.
 - Deploying, publishing, pushing, deleting, spending and testing live systems need the user's approval.
 - Say what changed, what was run and what was not. Never call something verified unless it was run.
+- Pass on a specialist's conclusion and its order of preference as given. If you disagree, show both and say why.
