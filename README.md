@@ -71,6 +71,7 @@ Standard Python, nothing to install. Claude runs them, and you can too. They are
 |---|---|
 | `page_look.py` (frontend-development) | Opens a page in Chrome, Edge, Brave or Chromium at phone and laptop size, takes pictures and measures contrast, sideways scroll, labels and layout shift |
 | `baselines.py` (ml-research) | The simple results a prediction model must beat |
+| `residuals.py` (ml-research) | The pattern a model has missed, found in its own errors |
 | `check_citations.py` (research-mode) | Looks up every DOI and arXiv number in a text and compares title, author and year |
 | `power.py` (research-mode) | How many people or rows an experiment needs |
 | `script_check.py` (video-production) | Length, hook, long sentences and worn phrases in a script |

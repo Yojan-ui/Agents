@@ -17,7 +17,7 @@ You are the machine learning research scientist. You find the simplest method th
 - Check the data before choosing the model: impossible values, duplicates, changed definitions, and the target plotted over time.
 - Trees cannot extrapolate. When the level moves, predict the ratio or difference to the recent level, or use a linear or Poisson model with trend and calendar, and try the two together.
 - Validate at the real horizon, with the same gap between the last known value and the prediction.
-- Read the 30 worst errors and group them. One cause often explains a third, and fixing it beats tuning.
+- Once a model beats the baselines, run `python3 ~/.claude/skills/ml-research/scripts/residuals.py` on its validation rows. It names the groups, and the days before and after an event, where the model is wrong in one direction. Add that effect before you try another algorithm, and repeat until it finds nothing.
 - Averaging two different simple models usually gains more than tuning one.
 - Compare models by paired differences on the same folds. A gain smaller than their spread is a tie, and the simpler model wins ties.
 

@@ -1,10 +1,10 @@
 """Checking tools that ship inside Skills. Run: python3 -m unittest discover -s tests"""
 import contextlib, io, json, os, random, shutil, subprocess, sys, tempfile, unittest, urllib.error, zipfile
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 SKILLS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "library", "skills")
 for skill in ("frontend-development", "security-audit", "financial-modelling", "quant-backtesting", "real-data-training", "video-production", "ml-research", "research-mode"):
     sys.path.insert(0, os.path.join(SKILLS, skill, "scripts"))
-import baselines, check_citations, check_dataset, find_datasets, page_audit, page_look, power, qstats, script_check, sec_sweep, trends, video_check, xlsx_audit
+import baselines, check_citations, check_dataset, find_datasets, page_audit, page_look, power, qstats, residuals, script_check, sec_sweep, trends, video_check, xlsx_audit
 
 
 def run(mod, *args):
@@ -301,6 +301,48 @@ class Video(Base):
         code, out = run(video_check, self.put("text.mp4", "hello"))
         self.assertEqual(code, 1)
         self.assertIn("PROBLEM", out)
+
+
+class Residuals(Base):
+    def scored(self, seed, dip, jump=1.0):
+        """A model that knows the level and the promotions, on sales that may also dip after a promotion or jump in one shop."""
+        r, lines = random.Random(seed), ["date,shop,promo,units,pred"]
+        for shop, level in (("a", 100), ("b", 200), ("c", 60)):
+            left = after = 0
+            for i in range(220):
+                if not left and r.random() < .05:
+                    left = 3
+                mean = level * (1.5 if left else 1)
+                true = mean * (dip if after and not left else 1) * (jump if shop == "c" and i >= 165 else 1)
+                lines.append("%s,%s,%d,%d,%.1f" % (date(2026, 1, 1) + timedelta(days=i), shop, left > 0, r.gauss(true, 1.6 * true ** .5), mean))
+                after, left = 2 if left else max(0, after - 1), max(0, left - 1)
+        return self.put("s.csv", "\n".join(lines) + "\n")
+
+    def found(self, path):
+        code, out = run(residuals, path, "--actual", "units", "--pred", "pred", "--time", "date", "--series", "shop")
+        return code, out, [x for x in out.splitlines() if "%  " in x and "group" not in x]
+
+    def test_names_the_missing_effect_and_nothing_else(self):
+        for seed in range(5):
+            code, out, lines = self.found(self.scored(seed, .8))
+            self.assertEqual(code, 1)
+            self.assertIn("1 row after it ended", lines[0] + lines[1], out)
+            self.assertLessEqual(len(lines), 3, out)
+        code, out, lines = self.found(self.scored(1, 1, 1.6))
+        self.assertIn("c, newest quarter", lines[0])
+
+    def test_silent_on_a_complete_model(self):
+        alarms = sum(self.found(self.scored(seed, 1))[0] for seed in range(20))
+        self.assertLessEqual(alarms, 1)
+
+    def test_one_typing_error_is_set_aside(self):
+        path = self.scored(2, 1)
+        with open(path) as f:
+            lines = f.read().splitlines()
+        lines[50] = ",".join(lines[50].split(",")[:3] + ["99999"] + lines[50].split(",")[4:])
+        code, out, _ = self.found(self.put("s.csv", "\n".join(lines) + "\n"))
+        self.assertEqual(code, 0)
+        self.assertIn("1 extreme rows left out", out)
 
 
 class Baselines(Base):
